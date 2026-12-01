@@ -1,0 +1,36 @@
+# Step 4a. QUICK GPU preflight before the real smoke test (about 5-10 min once it starts, no 65 GB model copy).
+# It starts vLLM inside the real container on an H200 with random weights (--load-format dummy), once with the authors'
+# exact flags and once with Phase B's flags. It sends two requests to each. This catches start-up problems in minutes.
+#   cd pipeline/04_smoke
+#   condor_submit preflight.sub
+# Returns preflight_report.txt, checkpoints.txt, preflight_A.json, preflight_B.json and the two vllm_preflight logs.
+include : ../site.sub.inc
+
+universe        = container
+container_image = $(VLLM_SIF_URL)
+executable      = smoke.sh
+arguments       = preflight
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = smoke_client.py, fixtures, ../common, ../02_model/qwen3_32b_manifest.tsv
+transfer_output_files   = preflight_report.txt, checkpoints.txt, preflight_A.json, preflight_B.json, vllm_preflight_A.log, vllm_preflight_B.log
+transfer_output_remaps  = "checkpoints.txt = preflight_checkpoints.txt"
+
+log    = preflight.log
+output = preflight.out
+error  = preflight.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 4
+request_memory      = 32GB
+request_disk        = 30GB
+
+queue 1

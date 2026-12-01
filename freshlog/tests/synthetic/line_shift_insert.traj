@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (5 lines total)]\n1:l1\n2:l2\n3:l3\n4:l4\n5:l5",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "insert 'new' 2",
+   "observation": "[File: /testbed/pkg/mod.py (6 lines total)]\n1:l1\n2:l2\n3:new",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "insert 'more' 4",
+   "observation": "[File: /testbed/pkg/mod.py (7 lines total)]\n5:more",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

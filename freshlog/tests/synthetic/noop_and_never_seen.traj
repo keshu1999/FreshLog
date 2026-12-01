@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (1 lines total)]\n1:a = 1",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'a = 1' 'a = 1'",
+   "observation": "Your search and replace strings are the same. No changes were made.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'zzz = 9' 'zzz = 8'",
+   "observation": "Your edit was not applied (file not modified): Text 'zzz = 9' not found in displayed lines (or anywhere in the file).\nPlease modify your search string.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

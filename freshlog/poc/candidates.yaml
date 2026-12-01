@@ -1,0 +1,94 @@
+- id: S1-django-10554-masking-64
+  dataset: ct_masking
+  instance: django__django-10554
+  t: 64
+  file: django/db/models/query.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 62, changed at [62] by edit_tool
+  recorded_tokens: 12056
+- id: S1-django-10554-masking-45
+  dataset: ct_masking
+  instance: django__django-10554
+  t: 45
+  file: reproduce_bug.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 39, changed at [41] by edit_tool
+  recorded_tokens: 9483
+- id: S1-django-10999-masking-152
+  dataset: ct_masking
+  instance: django__django-10999
+  t: 152
+  file: django/utils/dateparse.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 126, changed at [126] by edit_tool
+  recorded_tokens: 17315
+- id: S1-django-11099-masking-59
+  dataset: ct_masking
+  instance: django__django-11099
+  t: 59
+  file: tests/auth_tests/settings.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 58, changed at [58] by edit_tool
+  recorded_tokens: 8392
+- id: S1-django-11141-masking-18
+  dataset: ct_masking
+  instance: django__django-11141
+  t: 18
+  file: django/db/migrations/loader.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 16, changed at [17] by edit_tool
+  recorded_tokens: 13730
+- id: S1-django-11265-masking-25
+  dataset: ct_masking
+  instance: django__django-11265
+  t: 25
+  file: django/db/models/sql/query.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 24, changed at [24] by edit_tool
+  recorded_tokens: 11129
+- id: S2-django-11999-masking-51
+  dataset: ct_masking
+  instance: django__django-11999
+  t: 51
+  file: django/db/models/fields/__init__.py
+  repo: https://github.com/django/django.git
+  note: S2 view, belief from step 28, changed at [29] by edit_tool
+  recorded_tokens: 9702
+- id: S2-django-14170-summary-44
+  dataset: ct_summary
+  instance: django__django-14170
+  t: 44
+  file: django/db/models/lookups.py
+  repo: https://github.com/django/django.git
+  note: S2 view, belief from step 13, changed at [16, 17, 38, 40, 42] by edit_tool
+  recorded_tokens: 11846
+- id: S2-xarray-7393-summary-239
+  dataset: ct_summary
+  instance: pydata__xarray-7393
+  t: 239
+  file: xarray/core/variable.py
+  repo: https://github.com/pydata/xarray.git
+  note: S2 own_edit, belief from step 201, changed at [201] by edit_tool
+  recorded_tokens: 22709
+- id: S3-django-13569-masking-80
+  dataset: ct_masking
+  instance: django__django-13569
+  t: 80
+  file: tests/aggregation/__init__.py
+  repo: https://github.com/django/django.git
+  note: S3 view, belief from step 74, changed at [78, 79] by edit_tool/shell
+  recorded_tokens: 7836
+- id: S1-orig-sympy-15875
+  dataset: ct_masking
+  instance: sympy__sympy-15875
+  t: 10
+  file: sympy/core/add.py
+  repo: https://github.com/sympy/sympy.git
+  note: edits text that the agent's own steps 6 and 7 already changed
+- id: S3-orig-django-12304
+  dataset: ct_masking
+  instance: django__django-12304
+  t: 94
+  file: django/db/models/enums.py
+  repo: https://github.com/django/django.git
+  note: quotes a line that `git restore` removed at step 92

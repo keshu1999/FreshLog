@@ -1,0 +1,42 @@
+# The v2 run (A5): Qwen3-32B's next action right after a failed stale edit, at the 574 main-analysis moments of the
+# v1 run. The recorded error (B0) against FreshLog v2's reply (V2), 30 samples each, 34,440 answers.
+# It is the Step 6 sampling job with one change: the sampler also reads the V2 request files.
+# Input: poc_inputs.tgz in this folder (26 MB, the release asset decision-points-v2-inputs.tgz, built on a laptop by
+# analysis/build_a5_inputs.py: V2 = B0 with only the tool message replaced by v2's reply). Same model, server
+# settings, sampling and seeds as the v1 run (seed = hash of case, condition and sample number).
+#   cd pipeline/07_v2_check
+#   condor_submit a5.sub
+# 2 shards, about 1 h each once running. Each returns poc_sample_report_<k>.txt, poc_raw_<k>.tgz, vllm_poc_<k>.log
+# and a5_checkpoints_<k>.txt.
+include : ../site.sub.inc
+NSHARDS = 2
+
+universe        = container
+container_image = $(VLLM_SIF_URL)
+executable      = ../06_poc_sample/sample.sh
+arguments       = $(SHARD) $(NSHARDS)
+environment     = "POC_N=30 POC_ARGS=--conds=B0,V2"
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = ../06_poc_sample/poc_sample.py, ../common, ../02_model/qwen3_32b_manifest.tsv, poc_inputs.tgz, ../05_poc/freshlog-measurement-33dd8b3.tar, $(MODEL_TAR_URL)
+transfer_output_files   = poc_sample_report_$(SHARD).txt, poc_raw_$(SHARD).tgz, vllm_poc_$(SHARD).log, checkpoints.txt
+transfer_output_remaps  = "checkpoints.txt = a5_checkpoints_$(SHARD).txt"
+
+log    = a5_$(SHARD).log
+output = a5_$(SHARD).out
+error  = a5_$(SHARD).err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+request_disk        = 160GB
+
+queue SHARD in (1 2)

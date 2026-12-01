@@ -1,0 +1,118 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (2 lines total)]\n1:a = 1\n2:b = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'b =' 'b = 3 +'",
+   "observation": "Text replaced. Please review the changes and make sure they are correct:\n\n[File: /testbed/pkg/mod.py (2 lines total)]\n1:a = 1\n2:b = 3 + 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "ls",
+   "observation": "pkg\nsetup.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'b = 2' 'b = 4'",
+   "observation": "Your edit was not applied (file not modified): Text 'b = 2' not found in displayed lines (or anywhere in the file).\nPlease modify your search string.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {},
+ "replay_config": "{\"agent\": {\"history_processors\": [{\"type\": \"last_n_observations\", \"n\": 10}]}}"
+}

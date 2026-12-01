@@ -1,0 +1,808 @@
+- id: S1-astropy-13453-qwen_masking-144
+  dataset: ct_qwen_masking
+  instance: astropy__astropy-13453
+  t: 144
+  file: astropy/io/ascii/html.py
+  repo: https://github.com/astropy/astropy.git
+  note: S1 own_edit, belief from step 106, changed at [106, 115, 131, 138] by edit_tool
+  recorded_tokens: 25673
+- id: S1-astropy-14995-qwen_masking-173
+  dataset: ct_qwen_masking
+  instance: astropy__astropy-14995
+  t: 173
+  file: astropy/nddata/mixins/ndarithmetic.py
+  repo: https://github.com/astropy/astropy.git
+  note: S1 own_edit, belief from step 82, changed at [82, 126, 141, 145, 154, 161, 165, 169] by edit_tool
+  recorded_tokens: 23234
+- id: S1-django-11149-qwen_masking-30
+  dataset: ct_qwen_masking
+  instance: django__django-11149
+  t: 30
+  file: testproject/testproject/settings.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 24, changed at [24] by edit_tool
+  recorded_tokens: 8264
+- id: S1-django-12193-qwen_masking-101
+  dataset: ct_qwen_masking
+  instance: django__django-12193
+  t: 101
+  file: replicate_bug.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 97, changed at [97, 99] by edit_tool
+  recorded_tokens: 10214
+- id: S1-django-12713-qwen_masking-29
+  dataset: ct_qwen_masking
+  instance: django__django-12713
+  t: 29
+  file: tests/admin_ordering/tests.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 27, changed at [28] by edit_tool
+  recorded_tokens: 13742
+- id: S1-django-12754-qwen_masking-49
+  dataset: ct_qwen_masking
+  instance: django__django-12754
+  t: 49
+  file: migration_test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 34, changed at [36, 37, 44, 46, 48] by edit_tool
+  recorded_tokens: 9712
+- id: S1-django-12774-qwen_masking-223
+  dataset: ct_qwen_masking
+  instance: django__django-12774
+  t: 223
+  file: django/db/models/options.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 220, changed at [220] by edit_tool
+  recorded_tokens: 19177
+- id: S1-django-12774-qwen_masking-62
+  dataset: ct_qwen_masking
+  instance: django__django-12774
+  t: 62
+  file: testapp/settings.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 58, changed at [58] by edit_tool
+  recorded_tokens: 5931
+- id: S1-django-13012-qwen_masking-73
+  dataset: ct_qwen_masking
+  instance: django__django-13012
+  t: 73
+  file: reproduce_bug.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 70, changed at [70] by edit_tool
+  recorded_tokens: 12723
+- id: S1-django-13028-qwen_masking-148
+  dataset: ct_qwen_masking
+  instance: django__django-13028
+  t: 148
+  file: test_filterable_issue.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 131, changed at [135, 144, 146] by edit_tool
+  recorded_tokens: 20380
+- id: S1-django-13109-qwen_masking-53
+  dataset: ct_qwen_masking
+  instance: django__django-13109
+  t: 53
+  file: test_settings.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 51, changed at [52] by edit_tool
+  recorded_tokens: 8623
+- id: S1-django-13121-qwen_masking-189
+  dataset: ct_qwen_masking
+  instance: django__django-13121
+  t: 189
+  file: django/db/backends/base/operations.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 102, changed at [104] by edit_tool
+  recorded_tokens: 29014
+- id: S1-django-13128-qwen_masking-117
+  dataset: ct_qwen_masking
+  instance: django__django-13128
+  t: 117
+  file: test_model.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 13, changed at [16, 17, 40, 43, 48, 50, 51, 54, 56, 58, 61, 64, 66, 67, 70, 72, 75, 78, 80, 82, 84, 86, 88, 94, 96, 98, 100, 102, 104, 106, 109, 111, 113, 115] by edit_tool
+  recorded_tokens: 7708
+- id: S1-django-13158-qwen_masking-62
+  dataset: ct_qwen_masking
+  instance: django__django-13158
+  t: 62
+  file: bug_reproduction.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 57, changed at [61] by edit_tool
+  recorded_tokens: 7012
+- id: S1-django-13212-qwen_masking-44
+  dataset: ct_qwen_masking
+  instance: django__django-13212
+  t: 44
+  file: test_value_inclusion.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 41, changed at [42] by edit_tool
+  recorded_tokens: 6882
+- id: S1-django-13343-qwen_masking-111
+  dataset: ct_qwen_masking
+  instance: django__django-13343
+  t: 111
+  file: test_filefield_deconstruct.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 61, changed at [63, 67, 69, 89, 93, 98, 106] by edit_tool
+  recorded_tokens: 16828
+- id: S1-django-13346-qwen_masking-45
+  dataset: ct_qwen_masking
+  instance: django__django-13346
+  t: 45
+  file: test_json_in_lookup.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 33, changed at [34] by edit_tool
+  recorded_tokens: 9445
+- id: S1-django-13551-qwen_masking-29
+  dataset: ct_qwen_masking
+  instance: django__django-13551
+  t: 29
+  file: test_password_reset_token.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 16, changed at [16] by edit_tool
+  recorded_tokens: 7935
+- id: S1-django-14140-qwen_masking-71
+  dataset: ct_qwen_masking
+  instance: django__django-14140
+  t: 71
+  file: settings.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 67, changed at [69] by edit_tool
+  recorded_tokens: 7769
+- id: S1-django-14351-qwen_masking-155
+  dataset: ct_qwen_masking
+  instance: django__django-14351
+  t: 155
+  file: testbed/test_queries.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 141, changed at [142, 144, 145] by edit_tool
+  recorded_tokens: 18537
+- id: S1-django-14351-qwen_masking-65
+  dataset: ct_qwen_masking
+  instance: django__django-14351
+  t: 65
+  file: testbed/testbed/models.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 60, changed at [60] by edit_tool
+  recorded_tokens: 13433
+- id: S1-django-15280-qwen_masking-59
+  dataset: ct_qwen_masking
+  instance: django__django-15280
+  t: 59
+  file: bug_reproduction_test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 55, changed at [56] by edit_tool
+  recorded_tokens: 10376
+- id: S1-django-15368-qwen_masking-115
+  dataset: ct_qwen_masking
+  instance: django__django-15368
+  t: 115
+  file: reproduce_issue.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 106, changed at [106] by edit_tool
+  recorded_tokens: 12470
+- id: S1-django-15499-qwen_masking-72
+  dataset: ct_qwen_masking
+  instance: django__django-15499
+  t: 72
+  file: tests/migrations/models.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 62, changed at [64] by edit_tool
+  recorded_tokens: 11047
+- id: S1-django-15561-qwen_masking-77
+  dataset: ct_qwen_masking
+  instance: django__django-15561
+  t: 77
+  file: tests/migrations/test_alter_choices_sqlite.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 75, changed at [75] by edit_tool
+  recorded_tokens: 13652
+- id: S1-django-15695-qwen_masking-153
+  dataset: ct_qwen_masking
+  instance: django__django-15695
+  t: 153
+  file: test/test_migrations_settings.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 116, changed at [116, 118, 133, 151] by edit_tool
+  recorded_tokens: 20280
+- id: S1-django-15916-qwen_masking-34
+  dataset: ct_qwen_masking
+  instance: django__django-15916
+  t: 34
+  file: bug_reproduction.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 30, changed at [32] by edit_tool
+  recorded_tokens: 8916
+- id: S1-django-16100-qwen_masking-54
+  dataset: ct_qwen_masking
+  instance: django__django-16100
+  t: 54
+  file: django/contrib/admin/options.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 44, changed at [45, 52] by edit_tool
+  recorded_tokens: 15524
+- id: S1-django-16263-qwen_masking-38
+  dataset: ct_qwen_masking
+  instance: django__django-16263
+  t: 38
+  file: test_annotations_count.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 28, changed at [29, 31, 33, 37] by edit_tool
+  recorded_tokens: 7687
+- id: S1-django-17084-qwen_masking-91
+  dataset: ct_qwen_masking
+  instance: django__django-17084
+  t: 91
+  file: bug_fix.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 87, changed at [88] by edit_tool
+  recorded_tokens: 14034
+- id: S1-django-9296-qwen_masking-43
+  dataset: ct_qwen_masking
+  instance: django__django-9296
+  t: 43
+  file: tests/pagination/tests.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 21, changed at [26, 35, 39] by edit_tool
+  recorded_tokens: 20877
+- id: S1-matplotlib-20859-qwen_masking-130
+  dataset: ct_qwen_masking
+  instance: matplotlib__matplotlib-20859
+  t: 130
+  file: lib/matplotlib/legend.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 view, belief from step 117, changed at [122, 123, 125, 126] by edit_tool
+  recorded_tokens: 20134
+- id: S1-matplotlib-24026-qwen_masking-23
+  dataset: ct_qwen_masking
+  instance: matplotlib__matplotlib-24026
+  t: 23
+  file: lib/matplotlib/stackplot.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 own_edit, belief from step 4, changed at [4] by edit_tool
+  recorded_tokens: 11600
+- id: S1-matplotlib-26208-qwen_masking-234
+  dataset: ct_qwen_masking
+  instance: matplotlib__matplotlib-26208
+  t: 234
+  file: lib/matplotlib/axes/_axes.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 own_edit, belief from step 206, changed at [206, 214, 217] by edit_tool
+  recorded_tokens: 43732
+- id: S1-pytest-5631-qwen_masking-51
+  dataset: ct_qwen_masking
+  instance: pytest-dev__pytest-5631
+  t: 51
+  file: src/_pytest/compat.py
+  repo: https://github.com/pytest-dev/pytest.git
+  note: S1 own_edit, belief from step 36, changed at [36, 39, 42] by edit_tool
+  recorded_tokens: 13523
+- id: S1-pytest-6197-qwen_masking-110
+  dataset: ct_qwen_masking
+  instance: pytest-dev__pytest-6197
+  t: 110
+  file: tox.ini
+  repo: https://github.com/pytest-dev/pytest.git
+  note: S1 own_edit, belief from step 105, changed at [105, 106] by edit_tool
+  recorded_tokens: 19248
+- id: S1-pytest-7982-qwen_masking-61
+  dataset: ct_qwen_masking
+  instance: pytest-dev__pytest-7982
+  t: 61
+  file: test_symlink.py
+  repo: https://github.com/pytest-dev/pytest.git
+  note: S1 view, belief from step 44, changed at [45, 46, 49, 50, 51, 54] by edit_tool
+  recorded_tokens: 11338
+- id: S1-scikit-learn-11310-qwen_masking-41
+  dataset: ct_qwen_masking
+  instance: scikit-learn__scikit-learn-11310
+  t: 41
+  file: sklearn/model_selection/_search.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 own_edit, belief from step 23, changed at [23, 33, 39] by edit_tool
+  recorded_tokens: 10781
+- id: S1-scikit-learn-11578-qwen_masking-15
+  dataset: ct_qwen_masking
+  instance: scikit-learn__scikit-learn-11578
+  t: 15
+  file: bug_reproduction_script.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 view, belief from step 12, changed at [13, 14] by edit_tool
+  recorded_tokens: 7346
+- id: S1-scikit-learn-25232-qwen_masking-69
+  dataset: ct_qwen_masking
+  instance: scikit-learn__scikit-learn-25232
+  t: 69
+  file: sklearn/impute/_iterative.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 view, belief from step 56, changed at [58, 62] by edit_tool
+  recorded_tokens: 15685
+- id: S1-scikit-learn-26194-qwen_masking-12
+  dataset: ct_qwen_masking
+  instance: scikit-learn__scikit-learn-26194
+  t: 12
+  file: sklearn/metrics/_ranking.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 own_edit, belief from step 7, changed at [7, 9] by edit_tool
+  recorded_tokens: 9718
+- id: S1-sphinx-10466-qwen_masking-34
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-10466
+  t: 34
+  file: Makefile
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 33, changed at [33] by edit_tool
+  recorded_tokens: 13261
+- id: S1-sphinx-7889-qwen_masking-67
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-7889
+  t: 67
+  file: docs/docs/makefile
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 64, changed at [64] by edit_tool
+  recorded_tokens: 4001
+- id: S1-sphinx-8035-qwen_masking-9
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-8035
+  t: 9
+  file: sphinx/ext/autodoc/__init__.py
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 7, changed at [7] by edit_tool
+  recorded_tokens: 9908
+- id: S1-sphinx-8269-qwen_masking-31
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-8269
+  t: 31
+  file: sphinx/builders/linkcheck.py
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 29, changed at [29] by edit_tool
+  recorded_tokens: 10424
+- id: S1-sphinx-8548-qwen_masking-139
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-8548
+  t: 139
+  file: tests/test_ext_autodoc.py
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 137, changed at [137] by edit_tool
+  recorded_tokens: 26467
+- id: S1-sphinx-8638-qwen_masking-67
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-8638
+  t: 67
+  file: sphinx-issue-examples/docs/demo.rst
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 own_edit, belief from step 60, changed at [60, 65] by edit_tool
+  recorded_tokens: 8632
+- id: S1-sympy-13551-qwen_masking-26
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-13551
+  t: 26
+  file: sympy/concrete/products.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 24, changed at [24] by edit_tool
+  recorded_tokens: 13080
+- id: S1-sympy-13615-qwen_masking-173
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-13615
+  t: 173
+  file: sympy/sympy/sets/sets.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 view, belief from step 167, changed at [168, 171] by edit_tool
+  recorded_tokens: 20484
+- id: S1-sympy-14248-qwen_masking-34
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-14248
+  t: 34
+  file: sympy/matrices/expressions/matadd.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 view, belief from step 26, changed at [28] by edit_tool
+  recorded_tokens: 15336
+- id: S1-sympy-14248-qwen_masking-93
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-14248
+  t: 93
+  file: sympy/printing/str.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 view, belief from step 90, changed at [91] by edit_tool
+  recorded_tokens: 25495
+- id: S1-sympy-15875-qwen_masking-60
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-15875
+  t: 60
+  file: sympy/core/add.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 57, changed at [57] by edit_tool
+  recorded_tokens: 14899
+- id: S1-sympy-19783-qwen_masking-35
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-19783
+  t: 35
+  file: sympy/physics/quantum/dagger.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 view, belief from step 30, changed at [33] by edit_tool
+  recorded_tokens: 11254
+- id: S1-sympy-20916-qwen_masking-163
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-20916
+  t: 163
+  file: sympy/printing/pretty/pretty.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 141, changed at [141, 145, 153, 158] by edit_tool
+  recorded_tokens: 29890
+- id: S1-sympy-23534-qwen_masking-63
+  dataset: ct_qwen_masking
+  instance: sympy__sympy-23534
+  t: 63
+  file: sympy/core/symbol.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 54, changed at [54, 58] by edit_tool
+  recorded_tokens: 18019
+- id: S1-astropy-7671-qwen_raw-29
+  dataset: ct_qwen_raw
+  instance: astropy__astropy-7671
+  t: 29
+  file: astropy/utils/introspection.py
+  repo: https://github.com/astropy/astropy.git
+  note: S1 own_edit, belief from step 26, changed at [26, 28] by edit_tool
+  recorded_tokens: 22483
+- id: S1-astropy-8872-qwen_raw-27
+  dataset: ct_qwen_raw
+  instance: astropy__astropy-8872
+  t: 27
+  file: astropy/units/tests/test_quantity_ufuncs.py
+  repo: https://github.com/astropy/astropy.git
+  note: S1 own_edit, belief from step 15, changed at [15, 20] by edit_tool
+  recorded_tokens: 43709
+- id: S1-django-11087-qwen_raw-35
+  dataset: ct_qwen_raw
+  instance: django__django-11087
+  t: 35
+  file: treeherder/model/models.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 23, changed at [26, 27, 29, 30, 32] by edit_tool
+  recorded_tokens: 16186
+- id: S1-django-11211-qwen_raw-76
+  dataset: ct_qwen_raw
+  instance: django__django-11211
+  t: 76
+  file: settings.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 68, changed at [68] by edit_tool
+  recorded_tokens: 12053
+- id: S1-django-11477-qwen_raw-73
+  dataset: ct_qwen_raw
+  instance: django__django-11477
+  t: 73
+  file: tests/i18n/run_tests.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 65, changed at [66] by edit_tool
+  recorded_tokens: 49243
+- id: S1-django-11551-qwen_raw-146
+  dataset: ct_qwen_raw
+  instance: django__django-11551
+  t: 146
+  file: models.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 126, changed at [126, 131] by edit_tool
+  recorded_tokens: 47052
+- id: S1-django-12209-qwen_raw-11
+  dataset: ct_qwen_raw
+  instance: django__django-12209
+  t: 11
+  file: bug_reproduction_script.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 8, changed at [8] by edit_tool
+  recorded_tokens: 2539
+- id: S1-django-12273-qwen_raw-132
+  dataset: ct_qwen_raw
+  instance: django__django-12273
+  t: 132
+  file: bugapp/models.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 130, changed at [131] by edit_tool
+  recorded_tokens: 32009
+- id: S1-django-12304-qwen_raw-25
+  dataset: ct_qwen_raw
+  instance: django__django-12304
+  t: 25
+  file: django/db/models/enums.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 21, changed at [21] by edit_tool
+  recorded_tokens: 17250
+- id: S1-django-12774-qwen_raw-67
+  dataset: ct_qwen_raw
+  instance: django__django-12774
+  t: 67
+  file: test_in_bulk.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 62, changed at [62, 64, 66] by edit_tool
+  recorded_tokens: 20671
+- id: S1-django-13112-qwen_raw-71
+  dataset: ct_qwen_raw
+  instance: django__django-13112
+  t: 71
+  file: DJ_RegLogin/models/models.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 64, changed at [65, 66, 67, 69, 70] by edit_tool
+  recorded_tokens: 15368
+- id: S1-django-13297-qwen_raw-16
+  dataset: ct_qwen_raw
+  instance: django__django-13297
+  t: 16
+  file: django/views/generic/base.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 10, changed at [11] by edit_tool
+  recorded_tokens: 11598
+- id: S1-django-13406-qwen_raw-121
+  dataset: ct_qwen_raw
+  instance: django__django-13406
+  t: 121
+  file: reproduce_bug.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 119, changed at [119] by edit_tool
+  recorded_tokens: 49518
+- id: S1-django-13417-qwen_raw-73
+  dataset: ct_qwen_raw
+  instance: django__django-13417
+  t: 73
+  file: test_ordered_groupby.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 57, changed at [58, 59, 60] by edit_tool
+  recorded_tokens: 23014
+- id: S1-django-13449-qwen_raw-33
+  dataset: ct_qwen_raw
+  instance: django__django-13449
+  t: 33
+  file: migrate_test.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 30, changed at [30] by edit_tool
+  recorded_tokens: 15024
+- id: S1-django-13569-qwen_raw-83
+  dataset: ct_qwen_raw
+  instance: django__django-13569
+  t: 83
+  file: run_test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 79, changed at [81] by edit_tool
+  recorded_tokens: 40513
+- id: S1-django-13810-qwen_raw-56
+  dataset: ct_qwen_raw
+  instance: django__django-13810
+  t: 56
+  file: django/core/handlers/base.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 47, changed at [47, 53] by edit_tool
+  recorded_tokens: 41484
+- id: S1-django-14351-qwen_raw-61
+  dataset: ct_qwen_raw
+  instance: django__django-14351
+  t: 61
+  file: bug_reproduction_script.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 59, changed at [59] by edit_tool
+  recorded_tokens: 42043
+- id: S1-django-15037-qwen_raw-45
+  dataset: ct_qwen_raw
+  instance: django__django-15037
+  t: 45
+  file: foreign_key_handling_test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 30, changed at [32, 35] by edit_tool
+  recorded_tokens: 26035
+- id: S1-django-15315-qwen_raw-31
+  dataset: ct_qwen_raw
+  instance: django__django-15315
+  t: 31
+  file: reproduce_bug.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 27, changed at [27, 29] by edit_tool
+  recorded_tokens: 7954
+- id: S1-django-15380-qwen_raw-9
+  dataset: ct_qwen_raw
+  instance: django__django-15380
+  t: 9
+  file: settings.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 7, changed at [8] by edit_tool
+  recorded_tokens: 3369
+- id: S1-django-15380-qwen_raw-107
+  dataset: ct_qwen_raw
+  instance: django__django-15380
+  t: 107
+  file: test_app/models.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 104, changed at [105] by edit_tool
+  recorded_tokens: 46649
+- id: S1-django-15382-qwen_raw-40
+  dataset: ct_qwen_raw
+  instance: django__django-15382
+  t: 40
+  file: bug_test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 38, changed at [39] by edit_tool
+  recorded_tokens: 13829
+- id: S1-django-15525-qwen_raw-60
+  dataset: ct_qwen_raw
+  instance: django__django-15525
+  t: 60
+  file: django-bug/test.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 58, changed at [59] by edit_tool
+  recorded_tokens: 24560
+- id: S1-django-15741-qwen_raw-64
+  dataset: ct_qwen_raw
+  instance: django__django-15741
+  t: 64
+  file: test_lazy_string.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 55, changed at [62] by edit_tool
+  recorded_tokens: 33379
+- id: S1-django-15957-qwen_raw-86
+  dataset: ct_qwen_raw
+  instance: django__django-15957
+  t: 86
+  file: test_prefetch_slice.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 84, changed at [84] by edit_tool
+  recorded_tokens: 23622
+- id: S1-django-16569-qwen_raw-48
+  dataset: ct_qwen_raw
+  instance: django__django-16569
+  t: 48
+  file: bug_reproduction.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 28, changed at [29, 32, 40] by edit_tool
+  recorded_tokens: 6289
+- id: S1-matplotlib-23412-qwen_raw-43
+  dataset: ct_qwen_raw
+  instance: matplotlib__matplotlib-23412
+  t: 43
+  file: lib/matplotlib/patches.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 view, belief from step 39, changed at [41] by edit_tool
+  recorded_tokens: 24609
+- id: S1-matplotlib-24570-qwen_raw-68
+  dataset: ct_qwen_raw
+  instance: matplotlib__matplotlib-24570
+  t: 68
+  file: additional_test.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 own_edit, belief from step 65, changed at [65] by edit_tool
+  recorded_tokens: 39676
+- id: S1-matplotlib-26113-qwen_raw-13
+  dataset: ct_qwen_raw
+  instance: matplotlib__matplotlib-26113
+  t: 13
+  file: lib/matplotlib/axes/_axes.py
+  repo: https://github.com/matplotlib/matplotlib.git
+  note: S1 view, belief from step 9, changed at [10] by edit_tool
+  recorded_tokens: 17357
+- id: S1-xarray-3151-qwen_raw-30
+  dataset: ct_qwen_raw
+  instance: pydata__xarray-3151
+  t: 30
+  file: xarray/core/combine.py
+  repo: https://github.com/pydata/xarray.git
+  note: S1 view, belief from step 27, changed at [29] by edit_tool
+  recorded_tokens: 22134
+- id: S1-xarray-3305-qwen_raw-17
+  dataset: ct_qwen_raw
+  instance: pydata__xarray-3305
+  t: 17
+  file: xarray/core/dataarray.py
+  repo: https://github.com/pydata/xarray.git
+  note: S1 own_edit, belief from step 5, changed at [5] by edit_tool
+  recorded_tokens: 13567
+- id: S1-xarray-3305-qwen_raw-42
+  dataset: ct_qwen_raw
+  instance: pydata__xarray-3305
+  t: 42
+  file: xarray/core/dataset.py
+  repo: https://github.com/pydata/xarray.git
+  note: S1 own_edit, belief from step 40, changed at [40] by edit_tool
+  recorded_tokens: 34871
+- id: S1-xarray-4094-qwen_raw-23
+  dataset: ct_qwen_raw
+  instance: pydata__xarray-4094
+  t: 23
+  file: xarray/core/dataarray.py
+  repo: https://github.com/pydata/xarray.git
+  note: S1 own_edit, belief from step 19, changed at [19] by edit_tool
+  recorded_tokens: 17857
+- id: S1-pytest-6197-qwen_raw-22
+  dataset: ct_qwen_raw
+  instance: pytest-dev__pytest-6197
+  t: 22
+  file: tox.ini
+  repo: https://github.com/pytest-dev/pytest.git
+  note: S1 own_edit, belief from step 21, changed at [21] by edit_tool
+  recorded_tokens: 12004
+- id: S1-scikit-learn-10297-qwen_raw-27
+  dataset: ct_qwen_raw
+  instance: scikit-learn__scikit-learn-10297
+  t: 27
+  file: sklearn/linear_model/ridge.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 view, belief from step 25, changed at [26] by edit_tool
+  recorded_tokens: 18188
+- id: S1-scikit-learn-12973-qwen_raw-8
+  dataset: ct_qwen_raw
+  instance: scikit-learn__scikit-learn-12973
+  t: 8
+  file: sklearn/linear_model/least_angle.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 own_edit, belief from step 6, changed at [6] by edit_tool
+  recorded_tokens: 11124
+- id: S1-scikit-learn-14629-qwen_raw-9
+  dataset: ct_qwen_raw
+  instance: scikit-learn__scikit-learn-14629
+  t: 9
+  file: sklearn/model_selection/_validation.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 own_edit, belief from step 7, changed at [7] by edit_tool
+  recorded_tokens: 5648
+- id: S1-scikit-learn-25931-qwen_raw-26
+  dataset: ct_qwen_raw
+  instance: scikit-learn__scikit-learn-25931
+  t: 26
+  file: sklearn/ensemble/_iforest.py
+  repo: https://github.com/scikit-learn/scikit-learn.git
+  note: S1 own_edit, belief from step 11, changed at [11, 12, 14, 18, 20] by edit_tool
+  recorded_tokens: 19311
+- id: S1-sphinx-7889-qwen_raw-23
+  dataset: ct_qwen_raw
+  instance: sphinx-doc__sphinx-7889
+  t: 23
+  file: screenpy/docs/Makefile
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S1 view, belief from step 19, changed at [20] by edit_tool
+  recorded_tokens: 13449
+- id: S1-sympy-13372-qwen_raw-24
+  dataset: ct_qwen_raw
+  instance: sympy__sympy-13372
+  t: 24
+  file: sympy/core/evalf.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 19, changed at [19] by edit_tool
+  recorded_tokens: 17665
+- id: S1-sympy-17630-qwen_raw-57
+  dataset: ct_qwen_raw
+  instance: sympy__sympy-17630
+  t: 57
+  file: sympy/matrices/expressions/tests/test_blockmatrix.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 52, changed at [55] by edit_tool
+  recorded_tokens: 39704
+- id: S1-sympy-23534-qwen_raw-19
+  dataset: ct_qwen_raw
+  instance: sympy__sympy-23534
+  t: 19
+  file: sympy/core/symbol.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 own_edit, belief from step 12, changed at [12] by edit_tool
+  recorded_tokens: 12949
+- id: S1-sympy-24562-qwen_raw-55
+  dataset: ct_qwen_raw
+  instance: sympy__sympy-24562
+  t: 55
+  file: sympy/core/numbers.py
+  repo: https://github.com/sympy/sympy.git
+  note: S1 view, belief from step 48, changed at [50] by edit_tool
+  recorded_tokens: 42823
+- id: S2-django-11815-qwen_masking-114
+  dataset: ct_qwen_masking
+  instance: django__django-11815
+  t: 114
+  file: bug_reproduction.py
+  repo: https://github.com/django/django.git
+  note: S2 view, belief from step 68, changed at [69, 72, 75, 80, 82, 85, 91, 95, 102] by edit_tool
+  recorded_tokens: 9391
+- id: S2-sphinx-11445-qwen_masking-170
+  dataset: ct_qwen_masking
+  instance: sphinx-doc__sphinx-11445
+  t: 170
+  file: sphinx/transforms/i18n.py
+  repo: https://github.com/sphinx-doc/sphinx.git
+  note: S2 view, belief from step 151, changed at [152] by edit_tool
+  recorded_tokens: 19833

@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "str_replace_editor view /testbed/pkg/mod.py",
+   "observation": "Here's the result of running `cat -n` on /testbed/pkg/mod.py:\n     1\tx = 1\n     2\ty = 2\n",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "str_replace_editor str_replace /testbed/pkg/mod.py --old_str 'x = 1' --new_str 'x = 99'",
+   "observation": "The file /testbed/pkg/mod.py has been edited. Here's the result of running `cat -n` on a snippet of /testbed/pkg/mod.py:\n     1\tx = 99\n",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "str_replace_editor str_replace /testbed/pkg/mod.py --old_str 'x = 1' --new_str 'x = 77'",
+   "observation": "No replacement was performed, old_str `x = 1` did not appear verbatim in /testbed/pkg/mod.py.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

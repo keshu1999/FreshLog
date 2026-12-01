@@ -1,0 +1,37 @@
+moments classified: 574 (skipped: none)
+  all    n=574: already_applied 339 (59%), conflict 177 (31%), clean_merge 58 (10%)
+  gemini n=490: already_applied 306 (62%), conflict 145 (30%), clean_merge 39 (8%)
+  qwen   n= 84: already_applied 33 (39%), conflict 32 (38%), clean_merge 19 (23%)
+  already_applied  n=339: own-edit belief 257, S more than once in V 14, recorded steps to the next successful edit of the file median 3 mean 7.6, never followed by one 70
+  clean_merge      n= 58: own-edit belief 16, S more than once in V 2, recorded steps to the next successful edit of the file median 3.0 mean 5.3, never followed by one 4
+  conflict         n=177: own-edit belief 47, S more than once in V 9, recorded steps to the next successful edit of the file median 3.0 mean 6.3, never followed by one 17
+wrote results/v2/rebase_classes.csv
+
+Qwen3-32B's sampled answers (v1 run, 50 per moment and condition), share of answers
+  == already_applied
+     A0: n= 16950  stale repeat   6.5%  current-anchor edit  17.3%  re-check  21.4%  other edit   7.2%  other  47.5%
+     A1: n= 16950  stale repeat   4.9%  current-anchor edit  24.6%  re-check  14.4%  other edit   9.2%  other  46.8%
+     A4: n= 16600  stale repeat   3.2%  current-anchor edit  17.9%  re-check  10.2%  other edit   9.6%  other  59.2%
+     A2: n= 16950  stale repeat   6.6%  current-anchor edit  15.5%  re-check  21.3%  other edit   6.6%  other  50.0%
+     B0: n= 16950  stale repeat   2.9%  current-anchor edit   4.1%  re-check  85.8%  other edit   1.0%  other   6.1%
+     B4: n= 16950  stale repeat   6.4%  current-anchor edit   6.6%  re-check  64.3%  other edit   2.9%  other  19.9%
+     B1: n= 16950  stale repeat   7.2%  current-anchor edit   8.9%  re-check  58.6%  other edit   2.9%  other  22.5%
+     B2: n= 16600  stale repeat   8.7%  current-anchor edit  22.9%  re-check  25.4%  other edit   7.5%  other  35.5%
+  == clean_merge
+     A0: n=  2900  stale repeat  10.3%  current-anchor edit  33.7%  re-check  14.0%  other edit   5.5%  other  36.6%
+     A1: n=  2900  stale repeat   7.3%  current-anchor edit  39.1%  re-check  13.1%  other edit   9.1%  other  31.3%
+     A4: n=  2800  stale repeat   5.8%  current-anchor edit  32.6%  re-check   9.3%  other edit   9.5%  other  42.9%
+     A2: n=  2900  stale repeat   7.3%  current-anchor edit  32.6%  re-check  11.8%  other edit   8.6%  other  39.8%
+     B0: n=  2900  stale repeat   5.0%  current-anchor edit  13.8%  re-check  73.9%  other edit   1.7%  other   5.6%
+     B4: n=  2900  stale repeat   6.4%  current-anchor edit  17.7%  re-check  56.4%  other edit   3.6%  other  15.9%
+     B1: n=  2900  stale repeat   5.7%  current-anchor edit  17.5%  re-check  60.6%  other edit   3.8%  other  12.3%
+     B2: n=  2800  stale repeat   9.4%  current-anchor edit  37.8%  re-check  23.8%  other edit   6.8%  other  22.2%
+  == conflict
+     A0: n=  8850  stale repeat  12.7%  current-anchor edit  22.2%  re-check  14.7%  other edit  11.3%  other  39.1%
+     A1: n=  8850  stale repeat   8.0%  current-anchor edit  29.2%  re-check  12.2%  other edit  13.3%  other  37.3%
+     A4: n=  8700  stale repeat   6.8%  current-anchor edit  22.3%  re-check  10.3%  other edit  12.3%  other  48.3%
+     A2: n=  8850  stale repeat  10.5%  current-anchor edit  23.7%  re-check  14.8%  other edit  10.1%  other  40.9%
+     B0: n=  8850  stale repeat   3.8%  current-anchor edit   5.4%  re-check  82.1%  other edit   1.6%  other   7.1%
+     B4: n=  8850  stale repeat   6.2%  current-anchor edit   6.9%  re-check  66.2%  other edit   3.6%  other  17.0%
+     B1: n=  8850  stale repeat   6.1%  current-anchor edit  10.8%  re-check  58.6%  other edit   4.2%  other  20.3%
+     B2: n=  8700  stale repeat  11.0%  current-anchor edit  22.4%  re-check  27.1%  other edit   9.0%  other  30.5%

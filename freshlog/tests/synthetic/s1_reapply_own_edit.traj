@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (2 lines total)]\n1:x = 1\n2:y = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'x = 1' 'x = 99'",
+   "observation": "Text replaced. Please review the changes and make sure they are correct:\n\n[File: /testbed/pkg/mod.py (2 lines total)]\n1:x = 99\n2:y = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'x = 1' 'x = 77'",
+   "observation": "Your edit was not applied (file not modified): Text 'x = 1' not found in displayed lines (or anywhere in the file).\nPlease modify your search string.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

@@ -14,6 +14,21 @@ experiments/loca/htcondor/*_report.txt
 experiments/loca/htcondor/*_checkpoints.txt
 experiments/loca/htcondor/*.tgz
 
+# Decision points: per-account settings, job outputs, downloaded release assets and local outputs
+experiments/decision-points/pipeline/site.sub.inc
+experiments/decision-points/pipeline/*/*.log
+experiments/decision-points/pipeline/*/*.out
+experiments/decision-points/pipeline/*/*.err
+experiments/decision-points/pipeline/*/*.json
+experiments/decision-points/pipeline/*/*_report.txt
+experiments/decision-points/pipeline/*/*checkpoints*.txt
+experiments/decision-points/pipeline/*/*.tgz
+experiments/decision-points/decision-points-v*-inputs.tgz
+experiments/decision-points/data/v1_inputs/
+experiments/decision-points/out/
+# The FreshLog code snapshot is a tar the v1 build job reads, so it is kept despite *.tar above
+!experiments/decision-points/pipeline/05_poc/freshlog-measurement-33dd8b3.tar
+
 # Local clutter
 __pycache__/
 .venv/

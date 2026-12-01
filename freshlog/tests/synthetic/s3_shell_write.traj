@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (1 lines total)]\n1:foo = 1",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "sed -i 's/foo/bar/' pkg/mod.py",
+   "observation": "",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'foo = 1' 'foo = 2'",
+   "observation": "Your edit was not applied (file not modified): Text 'foo = 1' not found in displayed lines (or anywhere in the file).\nPlease modify your search string.",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

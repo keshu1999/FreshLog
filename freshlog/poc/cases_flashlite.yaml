@@ -1,0 +1,38 @@
+- id: S1-orig-sympy-15875
+  dataset: ct_masking
+  instance: sympy__sympy-15875
+  t: 10
+  file: sympy/core/add.py
+  repo: https://github.com/sympy/sympy.git
+  note: edits text that the agent's own steps 6 and 7 already changed
+- id: S2-xarray-7393-summary-239
+  dataset: ct_summary
+  instance: pydata__xarray-7393
+  t: 239
+  file: xarray/core/variable.py
+  repo: https://github.com/pydata/xarray.git
+  note: S2 own_edit, belief from step 201, changed at [201] by edit_tool
+  recorded_tokens: 22709
+- id: S2-django-15380-summary-120
+  dataset: ct_summary
+  instance: django__django-15380
+  t: 120
+  file: django/db/migrations/autodetector.py
+  repo: https://github.com/django/django.git
+  note: S2 view, belief from step 81, changed at [82] by edit_tool
+  recorded_tokens: 10987
+- id: S3-orig-django-12304
+  dataset: ct_masking
+  instance: django__django-12304
+  t: 94
+  file: django/db/models/enums.py
+  repo: https://github.com/django/django.git
+  note: quotes a line that `git restore` removed at step 92
+- id: S3-django-13569-masking-80
+  dataset: ct_masking
+  instance: django__django-13569
+  t: 80
+  file: tests/aggregation/__init__.py
+  repo: https://github.com/django/django.git
+  note: S3 view, belief from step 74, changed at [78, 79] by edit_tool/shell
+  recorded_tokens: 7836

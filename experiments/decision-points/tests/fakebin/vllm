@@ -1,0 +1,26 @@
+#!/bin/bash
+# Stand-in for the real `vllm` command in local tests: checks the flags we rely on, then starts the mock server
+# (which copies vLLM 0.8.5's own reasoning-parser and tool-parser logic, see mock_openai_server.py).
+# Usage mirrors: vllm serve MODEL_DIR --port P --served-model-name N ...
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+[ "$1" = "serve" ] || { echo "fake vllm: expected 'serve', got '$1'" >&2; exit 2; }
+model=$2; shift 2
+[ -f "$model/config.json" ] || { echo "fake vllm: $model/config.json missing" >&2; exit 3; }
+port=""; name=""; parser=""; enable_reasoning=0
+need="--enable-auto-tool-choice --tool-call-parser --rope-scaling --max-model-len --seed --enforce-eager --enable-prefix-caching --max-num-seqs --gpu-memory-utilization"
+all=" $* "
+for f in $need; do case "$all" in *" $f "*) ;; *) echo "fake vllm: missing flag $f" >&2; exit 4 ;; esac; done
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) port=$2; shift ;;
+    --served-model-name) name=$2; shift ;;
+    --reasoning-parser) parser=$2; shift ;;
+    --enable-reasoning) enable_reasoning=1 ;;
+    --rope-scaling) python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["rope_type"]=="yarn" and d["factor"]==4.0' "$2" \
+                      || { echo "fake vllm: bad --rope-scaling JSON: $2" >&2; exit 5; }; shift ;;
+  esac
+  shift
+done
+# vLLM 0.8.5 only applies a reasoning parser when --enable-reasoning is also given
+[ -n "$parser" ] && [ "$enable_reasoning" != 1 ] && { echo "fake vllm: --reasoning-parser needs --enable-reasoning" >&2; exit 6; }
+exec python3 "$HERE/mock_openai_server.py" --port "$port" --served-model-name "$name" ${parser:+--reasoning-parser "$parser"}

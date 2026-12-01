@@ -1,0 +1,39 @@
+# Step 6a. ONE short GPU job before the full run: the real sampler on a small spread of real cases.
+# It measures Qwen's speed on these prompts (to choose how many shards the full run needs, so every shard stays
+# well under the 4-6 h that +is_resumable jobs should take) and checks the outputs before ~20 GPU hours are spent.
+#   cd pipeline/06_poc_sample
+#   condor_submit pilot.sub
+# Cases: shard 1 of 96 = every 96th built case in sorted order (about 6 valid cases from different repos and datasets),
+# all 10 conditions, 50 samples each (about 3,000 requests). About 30-60 min once it starts.
+# The full run re-samples these cases with the same seeds. Most samples should come out identical. A few may
+# differ, because the GPU's arithmetic depends slightly on which other requests share the batch.
+# Returns pilot_report.txt, pilot_raw.tgz, pilot_vllm.log and pilot_checkpoints.txt (names that never collide with
+# the full run's files).
+include : ../site.sub.inc
+
+universe        = container
+container_image = $(VLLM_SIF_URL)
+executable      = sample.sh
+arguments       = 1 96
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = poc_sample.py, ../common, ../02_model/qwen3_32b_manifest.tsv, ../05_poc/poc_inputs.tgz, ../05_poc/freshlog-measurement-33dd8b3.tar, $(MODEL_TAR_URL)
+transfer_output_files   = poc_sample_report_1.txt, poc_raw_1.tgz, vllm_poc_1.log, checkpoints.txt
+transfer_output_remaps  = "poc_sample_report_1.txt = pilot_report.txt; poc_raw_1.tgz = pilot_raw.tgz; vllm_poc_1.log = pilot_vllm.log; checkpoints.txt = pilot_checkpoints.txt"
+
+log    = pilot.log
+output = pilot.out
+error  = pilot.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+request_disk        = 160GB
+
+queue 1

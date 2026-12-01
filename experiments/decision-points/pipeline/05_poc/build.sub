@@ -1,0 +1,29 @@
+# Step 5. CPU job: build every decision-point request with the FreshLog code at commit 33dd8b3 (no model calls),
+# inside a pinned Python container.
+#   cd pipeline/05_poc
+#   condor_submit build.sub
+# About 5 h (4 h 51 min in the v1 run). It downloads ~3 GB of public trajectories, replays hundreds of stale moments
+# and returns poc_inputs.tgz (the GPU sampling jobs read it), build_report.txt and build_checkpoints.txt.
+include : ../site.sub.inc
+
+universe        = container
+container_image = $(POC_IMAGE)
+executable      = build.sh
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = poc_screen.py, poc_build_cases.py, poc_merge_cases.py, patches, freshlog-measurement-33dd8b3.tar, ../common
+transfer_output_files   = build_report.txt, checkpoints.txt, poc_inputs.tgz
+transfer_output_remaps  = "checkpoints.txt = build_checkpoints.txt"
+
+log    = build.log
+output = build.out
+error  = build.err
+
+requirements   = (Target.Arch == "X86_64")
+request_cpus   = 4
+# The v1 build job (2026-11-07, 618 cases) used 1.0 GB of memory and 23 GB of disk (21 GB of downloaded trajectories)
+request_memory = 4GB
+request_disk   = 40GB
+
+queue 1

@@ -1,0 +1,104 @@
+- id: S1-django-11477-masking-124
+  dataset: ct_masking
+  instance: django__django-11477
+  t: 124
+  file: tests/runtests.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 115, changed at [115, 116, 117, 118, 119] by edit_tool
+  recorded_tokens: 12661
+- id: S1-django-11490-masking-66
+  dataset: ct_masking
+  instance: django__django-11490
+  t: 66
+  file: django/db/models/sql/compiler.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 62, changed at [62] by edit_tool
+  recorded_tokens: 20324
+- id: S1-django-11728-masking-69
+  dataset: ct_masking
+  instance: django__django-11728
+  t: 69
+  file: django/contrib/admindocs/utils.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 62, changed at [62] by edit_tool
+  recorded_tokens: 16562
+- id: S1-django-11734-masking-185
+  dataset: ct_masking
+  instance: django__django-11734
+  t: 185
+  file: tests/queries/test_qs_combinators.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 180, changed at [180] by edit_tool
+  recorded_tokens: 20764
+- id: S1-django-11848-masking-117
+  dataset: ct_masking
+  instance: django__django-11848
+  t: 117
+  file: django/utils/http.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 116, changed at [116] by edit_tool
+  recorded_tokens: 16908
+- id: S1-django-11999-masking-57
+  dataset: ct_masking
+  instance: django__django-11999
+  t: 57
+  file: django/db/models/base.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 22, changed at [22] by edit_tool
+  recorded_tokens: 12723
+- id: S1-django-12308-masking-144
+  dataset: ct_masking
+  instance: django__django-12308
+  t: 144
+  file: django/contrib/admin/utils.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 142, changed at [142] by edit_tool
+  recorded_tokens: 17007
+- id: S1-django-12308-masking-135
+  dataset: ct_masking
+  instance: django__django-12308
+  t: 135
+  file: tests/admin_utils/test_admin_jsonfield.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 85, changed at [85] by edit_tool
+  recorded_tokens: 14351
+- id: S1-django-12741-masking-182
+  dataset: ct_masking
+  instance: django__django-12741
+  t: 182
+  file: tests/runtests.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 180, changed at [180, 181] by edit_tool
+  recorded_tokens: 15450
+- id: S1-django-13033-masking-27
+  dataset: ct_masking
+  instance: django__django-13033
+  t: 27
+  file: tests/ordering/bug_reproduction.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 20, changed at [20, 21, 22] by edit_tool
+  recorded_tokens: 13241
+- id: S1-django-13033-masking-132
+  dataset: ct_masking
+  instance: django__django-13033
+  t: 132
+  file: tests/ordering/run_tests.py
+  repo: https://github.com/django/django.git
+  note: S1 own_edit, belief from step 117, changed at [117, 124] by edit_tool
+  recorded_tokens: 11184
+- id: S1-django-13109-masking-50
+  dataset: ct_masking
+  instance: django__django-13109
+  t: 50
+  file: test_foreignkey_base_manager.py
+  repo: https://github.com/django/django.git
+  note: S1 view, belief from step 48, changed at [49] by edit_tool
+  recorded_tokens: 9369
+- id: S2-django-15380-summary-120
+  dataset: ct_summary
+  instance: django__django-15380
+  t: 120
+  file: django/db/migrations/autodetector.py
+  repo: https://github.com/django/django.git
+  note: S2 view, belief from step 81, changed at [82] by edit_tool
+  recorded_tokens: 10987

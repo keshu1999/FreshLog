@@ -1,0 +1,13 @@
+share of answers per class, each moment weighs the same (refresh = re-check, fresh_edit = current-anchor edit)
+  all              n=574 B0: stale_repeat  3.5%  refresh 83.3%  fresh_edit  5.3%  other_edit  1.3%  other  6.2%  no_action  0.4%
+  all              n=574 V2: stale_repeat  3.9%  refresh 12.5%  fresh_edit 24.7%  other_edit  7.7%  other 50.2%  no_action  1.0%
+  already_applied  n=339 B0: stale_repeat  3.1%  refresh 85.6%  fresh_edit  4.0%  other_edit  1.1%  other  6.0%  no_action  0.2%
+  already_applied  n=339 V2: stale_repeat  1.3%  refresh 12.4%  fresh_edit 12.9%  other_edit  6.1%  other 66.5%  no_action  0.8%
+  clean_merge      n= 22 B0: stale_repeat  5.2%  refresh 82.6%  fresh_edit  6.2%  other_edit  0.8%  other  5.3%  no_action  0.0%
+  clean_merge      n= 22 V2: stale_repeat 17.7%  refresh  7.4%  fresh_edit 61.5%  other_edit 10.5%  other  2.4%  no_action  0.5%
+  conflict         n=213 B0: stale_repeat  3.9%  refresh 79.8%  fresh_edit  7.4%  other_edit  1.6%  other  6.6%  no_action  0.7%
+  conflict         n=213 V2: stale_repeat  6.7%  refresh 13.1%  fresh_edit 39.5%  other_edit 10.0%  other 29.4%  no_action  1.3%
+  'other' V2 - B0 [all]: +44.0 pp, 95% CI [+40.5, +47.6], 313 tasks
+  'other' V2 - B0 [already_applied]: +60.4 pp, 95% CI [+56.2, +64.6], 233 tasks
+  'other' V2 - B0 [clean_merge]: -2.9 pp, 95% CI [-12.1, +3.8], 22 tasks
+  'other' V2 - B0 [conflict]: +22.8 pp, 95% CI [+18.5, +27.2], 162 tasks

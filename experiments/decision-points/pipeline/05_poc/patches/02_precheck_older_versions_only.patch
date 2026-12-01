@@ -1,0 +1,19 @@
+diff --git a/poc/experiment.py b/poc/experiment.py
+index f8d6263..bdfce4c 100644
+--- a/poc/experiment.py
++++ b/poc/experiment.py
+@@ -105,7 +105,13 @@ def append_to_last(hist, text):
+ 
+ def precheck_message(fl, key, search):
+     """FreshLog's reply to an edit whose search text is not in the current file."""
+-    old = [v for v in fl.history(key) if contains(fl.snapshots.get(v["hash"], ""), search)]
++    # FreshLog v1-run patch 4: only OLDER versions can explain a failed edit. If the text is in the current version
++    # (another cause, or a wrongly rebuilt file), there is no provenance to report: return None instead of a message like
++    # "replaced at step  (by )". With the unpatched replay, ct_qwen_masking pytest-7982 step 61 produced exactly that.
++    hist = fl.history(key)
++    if contains(fl.snapshots.get(hist[-1]["hash"], "") if hist else "", search):
++        return None
++    old = [v for v in hist[:-1] if contains(fl.snapshots.get(v["hash"], ""), search)]
+     if not old:
+         return None
+     src = old[-1]

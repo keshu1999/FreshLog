@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stale State Case File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: full-width column (up to 1280px); each case is a band with a step timeline, a trace table, and two side notes (prompt / FreshLog). */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --sunk: #eef1f5;
+  --fg: #18202b;
+  --muted: #5a6575;
+  --line: #d8dee7;
+  --accent: #2856c7;
+  --change: #b86a00;      /* the file changed */
+  --change-bg: #fff3df;
+  --stale: #c0322b;       /* agent acted on an old picture */
+  --stale-bg: #fde9e7;
+  --fresh: #237a4b;       /* agent saw / used the current state */
+  --fresh-bg: #e3f4ea;
+  --fl: #6b3fb8;          /* FreshLog */
+  --fl-bg: #efe8fb;
+  --hidden: #7a8494;      /* masked / summarized */
+  --hidden-bg: #e9ecf1;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --surface: #181e26; --sunk: #1f2630; --fg: #e4e9f0; --muted: #9aa5b4; --line: #2e3744;
+    --accent: #7ea2ff;
+    --change: #f0a540; --change-bg: #3a2b14;
+    --stale: #ff7b72; --stale-bg: #3d1d1b;
+    --fresh: #5fd08e; --fresh-bg: #173326;
+    --fl: #b997ff; --fl-bg: #2b2140;
+    --hidden: #8d97a6; --hidden-bg: #252c36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #181e26; --sunk: #1f2630; --fg: #e4e9f0; --muted: #9aa5b4; --line: #2e3744;
+  --accent: #7ea2ff;
+  --change: #f0a540; --change-bg: #3a2b14;
+  --stale: #ff7b72; --stale-bg: #3d1d1b;
+  --fresh: #5fd08e; --fresh-bg: #173326;
+  --fl: #b997ff; --fl-bg: #2b2140;
+  --hidden: #8d97a6; --hidden-bg: #252c36;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--body);
+}
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px;
+}
+section { display: grid; gap: 16px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
+h2 { font-size: 1.65rem; }
+h3 { font-size: 1.15rem; font-family: var(--body); font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.3em; }
+li + li { margin-top: 4px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.lede { font-size: 1.12rem; color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; table-layout: auto; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--sunk); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+td pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.8rem; line-height: 1.45; }
+
+/* tags */
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em; }
+.t-change { color: var(--change); background: var(--change-bg); }
+.t-stale { color: var(--stale); background: var(--stale-bg); }
+.t-fresh { color: var(--fresh); background: var(--fresh-bg); }
+.t-fl { color: var(--fl); background: var(--fl-bg); }
+.t-hidden { color: var(--hidden); background: var(--hidden-bg); }
+tr.r-stale td { background: var(--stale-bg); }
+tr.r-change td:first-child { box-shadow: inset 3px 0 0 var(--change); }
+tr.r-fresh td:first-child { box-shadow: inset 3px 0 0 var(--fresh); }
+tr.r-stale td:first-child { box-shadow: inset 3px 0 0 var(--stale); }
+tr.r-fl td { background: var(--fl-bg); }
+tr.r-fl td:first-child { box-shadow: inset 3px 0 0 var(--fl); }
+
+/* flowchart */
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .box { flex: 1 1 150px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 0.9rem; display: grid; gap: 4px; align-content: start; }
+.flow .box b { font-size: 0.95rem; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 1.3rem; flex: 0 0 auto; }
+@media (max-width: 640px) { .flow { flex-direction: column; } .flow .arrow { transform: rotate(90deg); align-self: center; } }
+
+.decide { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.decide .box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; font-size: 0.92rem; }
+
+/* case band */
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; gap: 20px; }
+@media (max-width: 520px) { .case { padding: 16px; } }
+.case-head { display: grid; gap: 8px; }
+.case-head .type { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--accent); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 20px; font-size: 0.9rem; }
+.facts div { display: grid; }
+.facts span:first-child { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+
+/* timeline */
+.tl-scroll { padding-bottom: 4px; }
+.tl { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-top: 6px; }
+.tl::before { content: ""; position: absolute; left: 0; right: 0; top: 24px; height: 2px; background: var(--line); }
+.tl .st { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 0 4px; }
+.tl .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); z-index: 1; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--surface); }
+.tl .n { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; }
+.tl .lb { font-size: 0.78rem; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .tl { grid-auto-flow: row; grid-auto-columns: auto; gap: 10px; padding-top: 0; }
+  .tl::before { left: 10px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .tl .st { grid-template-columns: 22px 64px 1fr; justify-items: start; align-items: center; text-align: left; gap: 10px; padding: 0; }
+}
+.d-change { background: var(--change); }
+.d-stale { background: var(--stale); }
+.d-fresh { background: var(--fresh); }
+.d-other { background: var(--hidden); }
+.d-fl { background: var(--fl); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+/* side notes */
+.notes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.note { border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; font-size: 0.93rem; min-width: 0; }
+.note h4 { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.07em; }
+.n-prompt { background: var(--sunk); }
+.n-fl { background: var(--fl-bg); }
+.n-fl h4 { color: var(--fl); }
+.warn { font-family: var(--mono); font-size: 0.82rem; background: var(--surface); border: 1px solid var(--fl); border-radius: 6px; padding: 8px 10px; color: var(--fg); overflow-wrap: anywhere; }
+.verdict { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 8px; }
+
+/* prompt diagram */
+.pstack { display: grid; gap: 4px; font-size: 0.82rem; font-family: var(--mono); }
+.pstack div { padding: 5px 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.p-hidden { background: var(--hidden-bg); color: var(--hidden); }
+.p-old { background: var(--surface); border: 1px dashed var(--line); color: var(--muted); }
+.p-fresh { background: var(--fresh-bg); color: var(--fresh); }
+.p-sys { background: var(--surface); color: var(--muted); }
+
+/* file diff mini */
+.files { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.file { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; background: var(--surface); }
+.file .fh { font-size: 0.78rem; font-weight: 700; padding: 6px 10px; background: var(--sunk); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.file pre { margin: 0; padding: 8px 10px; font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hl-old { background: var(--stale-bg); color: var(--stale); display: block; }
+.hl-new { background: var(--fresh-bg); color: var(--fresh); display: block; }
+
+/* side by side: without vs with FreshLog */
+.vs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.vs .side { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; background: var(--surface); }
+.vs .side.off { border-top: 4px solid var(--stale); }
+.vs .side.on { border-top: 4px solid var(--fl); }
+.vs .side h4 { margin: 0; font-size: 0.95rem; }
+.vs .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--muted); }
+.msg { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; background: var(--sunk); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.msg.fl { background: var(--fl-bg); border: 1px solid var(--fl); }
+.msg mark { background: none; color: var(--fl); font-weight: 700; }
+.bar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; font-size: 0.75rem; font-weight: 700; }
+.bar span { display: grid; place-items: center; color: var(--surface); min-width: 0; white-space: nowrap; }
+.b-stale { background: var(--stale); }
+.b-fresh { background: var(--fresh); }
+.b-refresh { background: var(--fl); }
+.big { font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+.cell-bad { background: var(--stale-bg); color: var(--stale); font-weight: 700; }
+.cell-good { background: var(--fresh-bg); color: var(--fresh); font-weight: 700; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: grid; gap: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { text-decoration: none; font-size: 0.88rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); background: var(--surface); }
+.toc a:hover, .toc a:focus-visible { border-color: var(--accent); outline: none; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header style="display:grid;gap:14px">
+  <div class="eyebrow">FreshLog · measurement study</div>
+  <h1>Stale State Case File</h1>
+  <p class="lede">Three real coding-agent runs, one for each kind of stale action we measure. For each run: the exact steps, the moment the agent acts on an outdated picture of a file, what was in its prompt at that moment, how it ended, and where FreshLog would have spoken up. Part 5 is a proof of concept that puts FreshLog in front of a model at real stale moments.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#setup">Setup</a><a href="#method">What we did</a><a href="#types">S1 / S2 / S3</a>
+    <a href="#s1">S1 case</a><a href="#s2">S2 case</a><a href="#s3">S3 case</a><a href="#freshlog">Would FreshLog fix it?</a><a href="#poc">Proof of concept</a><a href="#side-by-side">Side by side</a><a href="#verify">Check it yourself</a>
+  </nav>
+</header>
+
+<!-- ============================================================ SETUP -->
+<section id="setup">
+  <div class="eyebrow">Part 1</div>
+  <h2>Experiment setup</h2>
+  <p><b>The question.</b> Do coding agents act on file contents that have changed since they last looked? We call that <b>stale state</b>. FreshLog is built around this problem, so we first measured whether it happens in real agent runs, and how often.</p>
+  <p><b>The benchmark.</b> <b>SWE-bench Verified</b>: 500 real GitHub issues from Python projects (Django, SymPy, pytest, xarray, …). The agent gets the repository and the issue, and edits code until it thinks the issue is fixed. A run is <i>resolved</i> if the project's hidden tests pass on its final patch.</p>
+  <p><b>Where the traces come from.</b> We ran no agents ourselves. We replayed public, recorded runs (“trajectories”): every step's command and the tool's output, and for SWE-agent also the exact prompt the model received.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Dataset key</th><th>Agent + model</th><th>How old history is handled</th><th class="num">Runs</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><code>ct_raw</code></td><td>SWE-agent + Gemini 2.5 Flash</td><td>Full history: everything stays in the prompt</td><td class="num">500</td><td rowspan="5"><i>The Complexity Trap</i> (Lindenbauer et al., JetBrains Research, arXiv:2508.21433), Hugging Face <code>JetBrains-Research/the-complexity-trap</code></td></tr>
+        <tr><td><code>ct_masking</code></td><td>same</td><td>Masking: only the last 10 tool outputs are kept; older ones become <code>Old environment output: (N lines omitted)</code></td><td class="num">500</td></tr>
+        <tr><td><code>ct_summary</code></td><td>same</td><td>Summary: every 21 turns, old turns are replaced by an LLM-written summary; last 10 kept</td><td class="num">500</td></tr>
+        <tr><td><code>ct_qwen_raw</code></td><td>SWE-agent + Qwen3-32B</td><td>Full history</td><td class="num">500</td></tr>
+        <tr><td><code>ct_qwen_masking</code></td><td>SWE-agent + Qwen3-32B</td><td>Masking, last 10</td><td class="num">500</td></tr>
+        <tr><td><code>sa_claude4</code></td><td>SWE-agent + Claude 4 Sonnet</td><td>Full history</td><td class="num">100</td><td rowspan="2">SWE-bench leaderboard submissions (S3 bucket <code>swe-bench-submissions</code>)</td></tr>
+        <tr><td><code>oh_claude4</code></td><td>OpenHands + Claude 4 Sonnet</td><td>Full history</td><td class="num">500</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">The five Complexity Trap sets are a controlled comparison: the same model on the same 500 tasks, with only the history strategy changed. If stale state were caused by compaction alone, the full-history runs would be clean.</p>
+  <h3>The tools you will see in the traces</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th><th>What its output proves</th></tr></thead>
+      <tbody>
+        <tr><td><code>open file [line]</code>, <code>goto N</code></td><td>Shows a 100-line window with line numbers</td><td>What those lines contained at that step</td></tr>
+        <tr><td><code>edit 'search' 'replace'</code></td><td>Find and replace in the open file</td><td>Success shows the new window. Failure says <code>Text '…' not found … (or anywhere in the file)</code></td></tr>
+        <tr><td>anything else</td><td>Runs in a shell (<code>git restore</code>, <code>python …</code>)</td><td>Shell output, often empty</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><p>The <code>not found … (or anywhere in the file)</code> message is the key. It is the environment itself stating that the text the agent quoted does not exist in the file at that moment.</p></div>
+</section>
+
+<!-- ============================================================ METHOD -->
+<section id="method">
+  <div class="eyebrow">Part 2</div>
+  <h2>What we did</h2>
+  <p>A replay program (<code>fstale/</code>) walks each run step by step. Nothing is re-executed; every fact comes from the recorded tool outputs.</p>
+  <div class="flow" role="list">
+    <div class="box" role="listitem"><b>1. Classify steps</b><span class="muted">read, edit, shell, search, submit</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" role="listitem"><b>2. Version each file</b><span class="muted">+1 on every successful edit and every shell write (<code>git restore</code>, <code>sed -i</code>, <code>&gt;</code>…)</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" role="listitem"><b>3. Track beliefs</b><span class="muted">“agent believes file F contains text X, as of step s” from every view and every edit</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" role="listitem"><b>4. Flag a stale event</b><span class="muted">agent acts on X from step s, the file changed after s, and the tool proves X is gone</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" role="listitem"><b>5. Read the real prompt</b><span class="muted">was the old source, or the current content, in what the model saw?</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" role="listitem"><b>6. Replay FreshLog</b><span class="muted">what its latest-state map would have said before the action</span></div>
+  </div>
+  <p>Three consequences count as stale: a <b>failed edit</b> (quoted text is gone), a <b>silent duplicate</b> (a change re-applied that “succeeds” and duplicates code), and a <b>shifted line number</b>. We exclude look-alikes that are not staleness: text the agent never saw (hallucination), failures on a file that did not change (whitespace quirks), and text that exists outside the displayed window (navigation).</p>
+
+  <h3>Headline numbers</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th></th><th class="num">Gemini full</th><th class="num">Gemini masking</th><th class="num">Gemini summary</th><th class="num">Qwen full</th><th class="num">Qwen masking</th><th class="num">Claude 4 OH</th><th class="num">Claude 4 SA</th></tr></thead>
+      <tbody>
+        <tr><td>Runs with ≥1 stale event</td><td class="num">32.2%</td><td class="num">29.4%</td><td class="num">36.8%</td><td class="num">14.0%</td><td class="num">15.2%</td><td class="num">1.4%</td><td class="num">0%</td></tr>
+        <tr><td>Stale events</td><td class="num">1,364</td><td class="num">1,182</td><td class="num">1,014</td><td class="num">363</td><td class="num">417</td><td class="num">7</td><td class="num">0</td></tr>
+        <tr><td><span class="tag t-stale">S1</span> source still in prompt</td><td class="num">1,346</td><td class="num">1,158</td><td class="num">989</td><td class="num">362</td><td class="num">392</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td><span class="tag t-hidden">S2</span> every copy compacted away</td><td class="num">0</td><td class="num">14</td><td class="num">21</td><td class="num">0</td><td class="num">24</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td><span class="tag t-change">S3</span> changed by a shell command</td><td class="num">18</td><td class="num">10</td><td class="num">4</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><td>Current lines visible in prompt</td><td class="num">99.8%</td><td class="num">99.2%</td><td class="num">99.8%</td><td class="num">99.4%</td><td class="num">98.3%</td><td class="num">85.7%</td><td class="num">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Stale actions are common for Gemini 2.5 Flash and Qwen3-32B even with full history, and rare for Claude 4. In almost every event, the current content was already in the prompt: the agent had the right information and used an older picture anyway.</p>
+</section>
+
+<!-- ============================================================ TYPES -->
+<section id="types">
+  <div class="eyebrow">Part 3</div>
+  <h2>Three kinds of stale action</h2>
+  <p>Once an event is flagged, we ask two questions in order:</p>
+  <div class="decide">
+    <div class="box"><span class="eyebrow">Question 1</span><b>Did a shell command make the change?</b><span>Yes → <span class="tag t-change">S3</span>. The edit tool never saw this change, so an archive of the agent's edits has no record of it.</span></div>
+    <div class="box"><span class="eyebrow">Question 2</span><b>Is any copy of the old text still in the prompt?</b><span>Yes → <span class="tag t-stale">S1</span>: the agent could see it, and the newer state too.<br>No → <span class="tag t-hidden">S2</span>: compaction removed every copy (the view, the agent's own commands, summaries, the issue).</span></div>
+  </div>
+  <p class="muted">“Any copy” matters. Masking hides old tool outputs but never the agent's own commands, and an edit command usually quotes the very text the agent later reuses. Counting only the original view overstated S2 by about 2×; this was fixed on 2 Nov 2026.</p>
+  <p><b>How the three cases below were picked.</b> For each type, the clearest example after re-reading the raw run and its recorded prompt. For S2, a line-by-line check of all 53 failed-edit S2 events found that 46 still had the stale text in the prompt in a slightly different form; <code>xarray-7393</code> is the one where the old line is truly gone.</p>
+</section>
+
+<!-- ============================================================ S1 -->
+<section id="s1">
+  <div class="case">
+    <div class="case-head">
+      <div class="type">S1</div>
+      <h2>The agent repeats an edit it already made, with the result on screen</h2>
+      <div class="facts">
+        <div><span>Run</span><code>ct_qwen_raw / pytest-dev__pytest-6197</code></div>
+        <div><span>Model · history</span>Qwen3-32B · full history</div>
+        <div><span>File</span><code>tox.ini</code></div>
+        <div><span>Outcome</span>67 steps · not resolved</div>
+      </div>
+    </div>
+
+    <div class="tl-scroll" role="img" aria-label="Timeline: step 21 removes the line; steps 22, 27, 29, 31 try to edit it and fail; step 28 views the file; step 32 recovers.">
+      <div class="tl">
+        <div class="st"><div class="dot d-other"></div><div class="n">20</div><div class="lb">opens file: line 5 is <code>changedir = .</code></div></div>
+        <div class="st"><div class="dot d-change"></div><div class="n">21</div><div class="lb">edit replaces that line</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">22</div><div class="lb">edits <code>changedir = .</code> → not found</div></div>
+        <div class="st"><div class="dot d-other"></div><div class="n">23–26</div><div class="lb">empty replies, edits on other text</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">27</div><div class="lb">same → not found</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">28</div><div class="lb">opens file: line is gone</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">29</div><div class="lb">same → not found</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">31</div><div class="lb">same → not found</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">32</div><div class="lb">adds the line under <code>[tox]</code>: works</div></div>
+      </div>
+    </div>
+    <div class="legend"><span><i class="d-change"></i>file changed</span><span><i class="d-stale"></i>stale action</span><span><i class="d-fresh"></i>sees / uses current state</span><span><i class="d-other"></i>other</span></div>
+
+    <div class="files">
+      <div class="file"><div class="fh"><span>tox.ini at step 20 (old picture)</span><span>10 lines</span></div>
+<pre>1:[tox]
+2:envlist = py39-pytest{522,523}
+3:skipsdist = true
+4:
+<span class="hl-old">5:changedir = .</span>6:[testenv]
+7:deps = …
+10:commands = pytest</pre></div>
+      <div class="file"><div class="fh"><span>tox.ini after step 21 (current)</span><span>14 lines</span></div>
+<pre>1:[tox]
+2:envlist = py39-pytest{522,523}
+3:skipsdist = true
+4:
+<span class="hl-new">5:[testenv]          ← replaced line 5</span>6:deps = …
+9:commands = pytest
+10:[testenv]         (the block now appears twice)
+14:commands = pytest</pre></div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Step</th><th>Command</th><th>Tool output</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr class="r-change"><td class="mono">21</td><td><pre>edit 'changedir = .' '[testenv]
+deps = …
+commands = pytest'</pre></td><td><pre>Replaced 1 occurrences.
+[File: /testbed/tox.ini (14 lines total)]</pre></td><td><span class="tag t-change">change</span> Line 5 no longer exists.</td></tr>
+          <tr class="r-stale"><td class="mono">22</td><td><pre>edit 'changedir = .' '[testenv] …'</pre></td><td><pre>Text 'changedir = .' not found in displayed
+lines (or anywhere in the file).</pre></td><td><span class="tag t-stale">stale</span> The exact step-21 edit, one step later.</td></tr>
+          <tr class="r-stale"><td class="mono">27</td><td><pre>edit 'changedir = .' ''</pre></td><td><pre>… not found … (or anywhere in the file).</pre></td><td><span class="tag t-stale">stale</span> Now trying to delete the line.</td></tr>
+          <tr class="r-fresh"><td class="mono">28</td><td><pre>open "tox.ini"</pre></td><td><pre>[File: tox.ini (14 lines total)]
+… no changedir line …</pre></td><td><span class="tag t-fresh">fresh view</span> The agent looks at the current file.</td></tr>
+          <tr class="r-stale"><td class="mono">29</td><td><pre>edit 'changedir = .' ''</pre></td><td><pre>… not found …</pre></td><td><span class="tag t-stale">stale</span> One step after seeing the file.</td></tr>
+          <tr class="r-stale"><td class="mono">31</td><td><pre>edit 'changedir = .' ''</pre></td><td><pre>… not found …</pre></td><td><span class="tag t-stale">stale</span> Fourth attempt.</td></tr>
+          <tr class="r-fresh"><td class="mono">32</td><td><pre>edit '[tox]' '[tox]
+changedir = .'</pre></td><td><pre>Replaced 1 occurrences.
+2:changedir = .</pre></td><td><span class="tag t-fresh">recovered</span> Works from the current file.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <div class="note n-prompt">
+        <h4>What was in the prompt at step 22</h4>
+        <p>Full history, so nothing was hidden. The prompt held both pictures:</p>
+        <div class="pstack">
+          <div class="p-old">step 20 output: the old file, with <code>changedir = .</code></div>
+          <div class="p-fresh">step 21 output: the new file, line gone</div>
+          <div class="p-sys">→ model writes step 22</div>
+        </div>
+        <p>The newer output was the last thing it read. At step 29 the step-28 view was there too.</p>
+      </div>
+      <div class="note n-fl">
+        <h4>Where FreshLog would speak</h4>
+        <p>Before steps 22, 27, 29 and 31, the latest-state map knows <code>tox.ini</code> changed at step 21, after the agent's belief:</p>
+        <div class="warn">⚠ tox.ini: your edit at step 21 already replaced this text. Use latest(tox.ini).</div>
+        <p>Would it help? Unclear. The tool's own “not found” did not stop attempts 3 and 4, and a fresh view at step 28 did not either. The warning is more specific (“you already did this”), which is the thing to test.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <h3>Verdict</h3>
+      <ul>
+        <li><b>Why stale:</b> four times the agent quoted a line its own step-21 edit had removed, while the output proving the removal was in the prompt.</li>
+        <li><b>When:</b> 1, 6, 8 and 10 steps after the change.</li>
+        <li><b>How it fixed itself:</b> at step 32 it stopped quoting the old line and inserted <code>changedir = .</code> under <code>[tox]</code>, 11 steps after the change. Cost: 4 failed edits plus the steps between them.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ S2 -->
+<section id="s2">
+  <div class="case">
+    <div class="case-head">
+      <div class="type">S2</div>
+      <h2>A summary removed the old line, and the agent re-did a summarized edit</h2>
+      <div class="facts">
+        <div><span>Run</span><code>ct_summary / pydata__xarray-7393</code></div>
+        <div><span>Model · history</span>Gemini 2.5 Flash · LLM summary every 21 turns, keep last 10</div>
+        <div><span>File</span><code>xarray/core/variable.py</code>, line 2852</div>
+        <div><span>Outcome</span>243 steps · not resolved</div>
+      </div>
+    </div>
+
+    <div class="tl-scroll" role="img" aria-label="Timeline: step 201 changes the line; it is summarized away; steps 232 to 238 view and use the new line; step 239 edits the old line and fails; step 240 views again; run ends at 242.">
+      <div class="tl">
+        <div class="st"><div class="dot d-change"></div><div class="n">201</div><div class="lb">edit adds <code>dtype=self.dtype</code></div></div>
+        <div class="st"><div class="dot d-other"></div><div class="n">202–229</div><div class="lb">works in other files; step 201 gets summarized</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">232</div><div class="lb">views line 2852: new version</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">233</div><div class="lb">no-op edit quoting the new line</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">238</div><div class="lb">same no-op again</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">239</div><div class="lb">edits the old line → not found</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">240</div><div class="lb">reopens: new version</div></div>
+        <div class="st"><div class="dot d-other"></div><div class="n">242</div><div class="lb">step limit; auto-submitted</div></div>
+      </div>
+    </div>
+    <div class="legend"><span><i class="d-change"></i>file changed</span><span><i class="d-stale"></i>stale action</span><span><i class="d-fresh"></i>sees / uses current state</span><span><i class="d-other"></i>other</span></div>
+
+    <div class="files">
+      <div class="file"><div class="fh"><span>line 2852 before step 201 (old)</span></div>
+<pre><span class="hl-old">self._data = PandasIndexingAdapter(self._data)</span></pre></div>
+      <div class="file"><div class="fh"><span>line 2852 from step 201 on (current)</span></div>
+<pre><span class="hl-new">self._data = PandasIndexingAdapter(self._data, dtype=self.dtype)</span></pre></div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Step</th><th>Command</th><th>Tool output</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr class="r-change"><td class="mono">201</td><td><pre>edit '…PandasIndexingAdapter(self._data)'
+     '…PandasIndexingAdapter(self._data, dtype=self.dtype)'</pre></td><td><pre>Text replaced.
+2852: …(self._data, dtype=self.dtype)</pre></td><td><span class="tag t-change">change</span> The line now has <code>dtype=</code>.</td></tr>
+          <tr class="r-fresh"><td class="mono">233</td><td><pre>edit '…(self._data, dtype=self.dtype)'
+     '…(self._data, dtype=self.dtype)'</pre></td><td><pre>Your search and replace strings are the same.</pre></td><td><span class="tag t-fresh">current</span> Pointless, but it quotes the new line correctly.</td></tr>
+          <tr class="r-fresh"><td class="mono">238</td><td><pre>(same as 233, replace-all)</pre></td><td><pre>Your search and replace strings are the same.</pre></td><td><span class="tag t-fresh">current</span> Still correct.</td></tr>
+          <tr class="r-stale"><td class="mono">239</td><td><pre>edit '…PandasIndexingAdapter(self._data)'
+     '…(self._data, dtype=self.dtype)'</pre></td><td><pre>Text '…PandasIndexingAdapter(self._data)'
+not found … (or anywhere in the file).</pre></td><td><span class="tag t-stale">stale</span> The exact step-201 edit, 38 steps later.</td></tr>
+          <tr class="r-fresh"><td class="mono">240</td><td><pre>open "xarray/core/variable.py" 2845</pre></td><td><pre>2852: …(self._data, dtype=self.dtype)</pre></td><td><span class="tag t-fresh">fresh view</span> Run ends two steps later.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <div class="note n-prompt">
+        <h4>What was in the prompt at step 239</h4>
+        <div class="pstack">
+          <div class="p-sys">system prompt + issue text</div>
+          <div class="p-hidden">8 × “Checkpoint for the last 21 turns” summaries (step 201 is inside one)</div>
+          <div class="p-fresh">summary text: “Modified to self._data = PandasIndexingAdapter(self._data, dtype=self.dtype)”</div>
+          <div class="p-old">raw turns from step 219 on</div>
+          <div class="p-fresh">two file windows showing line 2852 with dtype=self.dtype</div>
+          <div class="p-sys">→ model writes step 239</div>
+        </div>
+        <p>The old line, without <code>dtype=</code>, appears <b>nowhere</b>: not in a command, an output, a summary or the issue. That is what makes this S2. The current line appears three times.</p>
+      </div>
+      <div class="note n-fl">
+        <h4>Where FreshLog would speak</h4>
+        <p>Before step 239, the map knows line 2852's file changed at step 201, after the belief the agent is acting on:</p>
+        <div class="warn">⚠ xarray/core/variable.py: your edit at step 201 already replaced this text. Use latest(xarray/core/variable.py).</div>
+        <p>This is the closest fit to FreshLog's main claim: compaction removed the old text. But the summary already said the edit was made, and two windows showed it. The warning would be the fourth statement of the same fact.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <h3>Verdict</h3>
+      <ul>
+        <li><b>Why stale:</b> the agent tried to make a change it had made 38 steps earlier; nothing but its own edit touched the line.</li>
+        <li><b>When:</b> step 239, one step after it had quoted the new line correctly (step 238).</li>
+        <li><b>How it fixed itself:</b> it did not, really. It reopened the file at step 240 and saw the current line, then the run hit its step limit at 242.</li>
+        <li><b>What it does not show:</b> that compaction <i>caused</i> the wrong belief. After compaction the agent used the correct line twice before slipping back.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ S3 -->
+<section id="s3">
+  <div class="case">
+    <div class="case-head">
+      <div class="type">S3</div>
+      <h2><code>git restore</code> changes the file under the agent</h2>
+      <div class="facts">
+        <div><span>Run</span><code>ct_masking / django__django-12304</code></div>
+        <div><span>Model · history</span>Gemini 2.5 Flash · masking, last 10 outputs</div>
+        <div><span>File</span><code>django/db/models/enums.py</code></div>
+        <div><span>Outcome</span>134 steps · not resolved</div>
+      </div>
+    </div>
+
+    <div class="tl-scroll" role="img" aria-label="Timeline: step 91 edit shows line 63; step 92 git restore removes it; step 93 view shows it gone; step 94 edit fails; step 95 restore again; step 96 edit fails; step 97 view; no later edit to this file succeeds.">
+      <div class="tl">
+        <div class="st"><div class="dot d-other"></div><div class="n">91</div><div class="lb">edit succeeds; line 63 is <code>do_not_call_in_templates = True</code></div></div>
+        <div class="st"><div class="dot d-change"></div><div class="n">92</div><div class="lb"><code>git restore</code> (no output)</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">93</div><div class="lb">opens file: line 63 is blank</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">94</div><div class="lb">edit quoting line 63 → not found</div></div>
+        <div class="st"><div class="dot d-change"></div><div class="n">95</div><div class="lb"><code>git restore</code> again</div></div>
+        <div class="st"><div class="dot d-stale"></div><div class="n">96</div><div class="lb">edit deleting line 63 → not found</div></div>
+        <div class="st"><div class="dot d-fresh"></div><div class="n">97</div><div class="lb">reopens file</div></div>
+        <div class="st"><div class="dot d-other"></div><div class="n">98–133</div><div class="lb">no edit to this file ever succeeds again</div></div>
+      </div>
+    </div>
+    <div class="legend"><span><i class="d-change"></i>file changed</span><span><i class="d-stale"></i>stale action</span><span><i class="d-fresh"></i>sees current state</span><span><i class="d-other"></i>other</span></div>
+
+    <div class="files">
+      <div class="file"><div class="fh"><span>enums.py at step 91 (old picture)</span><span>82 lines</span></div>
+<pre>61:class Choices(enum.Enum, metaclass=ChoicesMeta):
+62:    """Class for creating enumerated choices."""
+<span class="hl-old">63:    do_not_call_in_templates = True</span>64:
+65:    def __str__(self):</pre></div>
+      <div class="file"><div class="fh"><span>enums.py after git restore, step 93 (current)</span><span>81 lines</span></div>
+<pre>61:class Choices(enum.Enum, metaclass=ChoicesMeta):
+62:    """Class for creating enumerated choices."""
+<span class="hl-new">63:                  ← line is gone</span>64:    def __str__(self):</pre></div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Step</th><th>Command</th><th>Tool output</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr class="r-change"><td class="mono">92</td><td><pre>git restore /testbed/django/db/models/enums.py</pre></td><td><pre>(no output)</pre></td><td><span class="tag t-change">change</span> The file goes back to the original, without line 63.</td></tr>
+          <tr class="r-fresh"><td class="mono">93</td><td><pre>open "/testbed/django/db/models/enums.py"</pre></td><td><pre>[File: … (81 lines total)]
+63:</pre></td><td><span class="tag t-fresh">fresh view</span> The current file is on screen.</td></tr>
+          <tr class="r-stale"><td class="mono">94</td><td><pre>edit 'class Choices(…):
+    """Class for creating enumerated choices."""
+    do_not_call_in_templates = True' '…'</pre></td><td><pre>… not found … (or anywhere in the file).</pre></td><td><span class="tag t-stale">stale</span> Quotes the step-91 picture.</td></tr>
+          <tr class="r-change"><td class="mono">95</td><td><pre>git restore /testbed/django/db/models/enums.py</pre></td><td><pre>(no output)</pre></td><td><span class="tag t-change">change</span> Restores an already-original file.</td></tr>
+          <tr class="r-stale"><td class="mono">96</td><td><pre>edit '    do_not_call_in_templates = True\n' ''</pre></td><td><pre>… not found … (or anywhere in the file).</pre></td><td><span class="tag t-stale">stale</span> Tries to delete a line that is already gone.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <div class="note n-prompt">
+        <h4>What was in the prompt at step 94</h4>
+        <div class="pstack">
+          <div class="p-hidden">older outputs (e.g. steps 75–82): masked</div>
+          <div class="p-old">step 91 output: file with line 63</div>
+          <div class="p-old">step 92: <code>git restore</code> command (empty output)</div>
+          <div class="p-fresh">step 93 output: file without line 63</div>
+          <div class="p-sys">→ model writes step 94</div>
+        </div>
+        <p>The restore command and its result were both on screen, one step back.</p>
+      </div>
+      <div class="note n-fl">
+        <h4>Where FreshLog would speak</h4>
+        <p>FreshLog re-hashes files after every step, so it sees the shell change that the edit tool never reports:</p>
+        <div class="warn">⚠ django/db/models/enums.py changed at step 92 (by a shell command) since your view at step 91. Use latest(django/db/models/enums.py).</div>
+        <p>This is FreshLog's clearest advantage over an archive that only records edit commands: such an archive has no entry for step 92. A simple “re-read after any shell command” rule would also catch it.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <h3>Verdict</h3>
+      <ul>
+        <li><b>Why stale:</b> the agent quoted line 63 from its step-91 picture; a shell command had removed it at step 92.</li>
+        <li><b>When:</b> 2 steps after the change (step 94), and again at step 96.</li>
+        <li><b>How it fixed itself:</b> it did not. It reopened the file at step 97 and never edited it successfully in the remaining 37 steps. The edits themselves did no harm (the agent wanted the line removed, and the restore had already removed it); the cost is the confusion that followed.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ FRESHLOG -->
+<section id="freshlog">
+  <div class="eyebrow">Part 4</div>
+  <h2>Would FreshLog have fixed these?</h2>
+  <p>FreshLog would have <b>warned</b> in all three. This study does not show the warning would have <b>changed the agent's action</b>, because we replayed logs; no agent was run with FreshLog in the loop.</p>
+
+  <div class="flow" aria-label="Where FreshLog sits in the agent loop">
+    <div class="box"><b>Tool runs</b><span class="muted">edit, open, shell</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" style="border-color:var(--fl)"><b style="color:var(--fl)">FreshLog</b><span class="muted">logs the observation or mutation, re-hashes touched files, bumps versions</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" style="border-color:var(--fl)"><b style="color:var(--fl)">Before the next action</b><span class="muted">if a file the agent relies on changed since it looked: show a warning + <code>latest(file)</code></span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>Model decides</b><span class="muted">this is the step we have not tested</span></div>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Case</th><th>FreshLog warns?</th><th>Unique to FreshLog?</th><th>Likely to change the action?</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag t-stale">S1</span> pytest-6197</td><td>Yes, before each of the 4 attempts</td><td>No. The step-21 output already said it.</td><td>Unclear. The agent ignored a direct error and a fresh view.</td></tr>
+        <tr><td><span class="tag t-hidden">S2</span> xarray-7393</td><td>Yes, before step 239</td><td>Partly. It restores the fact the summary and windows also stated.</td><td>Unclear. It would be the fourth reminder.</td></tr>
+        <tr><td><span class="tag t-change">S3</span> django-12304</td><td>Yes, before steps 94 and 96</td><td>Yes, versus an edit-only archive. No, versus re-reading after shell commands.</td><td>Plausible, but the step-93 view already showed it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Three reasons the replay's “100% would warn” is not “solved”</h3>
+  <ol>
+    <li><b>It is true by definition.</b> A stale event requires a change after the agent's belief, and that change is exactly what triggers the warning. A simple invalidate-and-re-read baseline also scores 100%.</li>
+    <li><b>The warning is written with hindsight.</b> We know which old belief the agent used because its action failed. A live FreshLog must decide before the action.</li>
+    <li><b>The agent usually had the information.</b> In 98–100% of events, the current lines were in the prompt. The gap is attention, not memory.</li>
+  </ol>
+
+  <div class="callout">
+    <p><b>The test that would answer it.</b> For each stale event, take the exact prompt the model saw just before the stale action (SWE-agent saved it), and send it to the same model with and without FreshLog, and with a plain “re-read the file” control. We built this test; Part 5 has the results.</p>
+  </div>
+</section>
+
+<!-- ============================================================ POC -->
+<section id="poc">
+  <div class="eyebrow">Part 5</div>
+  <h2>Proof of concept: FreshLog at real stale moments</h2>
+  <p>We built a minimal FreshLog and put it in front of a model at the exact moments where recorded agents went stale. Each moment is replayed from the recorded run, so the only thing that differs between conditions is the FreshLog signal.</p>
+
+  <h3>What we built</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Piece</th><th>What it does</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td>FreshLog engine</td><td>Append-only event log; latest-state map <code>(hash, snapshot, step)</code>; re-hashes tracked files after every step; <code>latest</code>, <code>recall</code>, <code>history</code>, dashboard</td><td>Detects changes by the edit tool, <code>sed -i</code> and <code>git restore</code>; ignores no-op writes and <code>touch</code></td></tr>
+        <tr><td>Real file state</td><td>Checks out each repo at the run's starting commit and replays the agent's edits and file-writing shell commands, feeding FreshLog as it goes</td><td>Every file window the agent saw before the stale step matches the rebuilt file: <b>271 of 271</b> in the 5 trajectories</td></tr>
+        <tr><td>Exact prompt</td><td>Rebuilds the request SWE-agent 1.0.1 sent at that step: saved history, the latest failed attempt as a re-query, the same 12 tools, temperature 0.8</td><td>Same messages and tools as the recorded run</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted"><b>Model.</b> The runs used Gemini 2.5 Flash, which Google no longer serves to new API users. We used <code>gemini-3.1-flash-lite</code>, the smallest current Gemini, because larger newer models rarely make this mistake: <code>gemini-3-flash-preview</code> repeated the stale edit in 1 of 60 baseline samples on our original three cases.</p>
+
+  <h3>How many trajectories we ran</h3>
+  <div class="flow" aria-label="From all stale events to the five trajectories tested">
+    <div class="box"><b>4,340 stale events</b><span class="muted">found by the measurement study (Part 2)</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>25 stale moments screened</b><span class="muted">21 trajectories, 25 files (Gemini runs on Django, SymPy, xarray). Baseline only, 2 samples at the stale step and 2 at the retry: 100 calls</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" style="border-color:var(--stale)"><b style="color:var(--stale)">The new model repeats the stale edit in 2</b><span class="muted"><code>xarray/core/variable.py</code> (xarray-7393) and <code>django/db/migrations/autodetector.py</code> (django-15380). All 25 had a recorded stale edit; in the other 23 the new model did not repeat it.</span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>5 trajectories, full test</b><span class="muted">the 2 that reproduce + 3 controls that do not (S1 sympy-15875, S3 django-12304 from this page, and S3 django-13569). 8 conditions × 10 samples = 400 calls</span></div>
+  </div>
+
+  <h3>The conditions</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>When</th><th>Without FreshLog</th><th>Re-read controls (hypothesis H2)</th><th>With FreshLog</th></tr></thead>
+      <tbody>
+        <tr><td><b>A: at the stale step</b>, before the agent acts</td><td><b>A0</b> prompt as recorded</td><td><b>A1</b> + the 25 changed lines of the current file<br><b>A4</b> + the whole current file</td><td><b>A2</b> stale labels on out-of-date file views in the prompt<br><b>A3</b> labels + <code>latest()</code> / <code>history()</code> tools</td></tr>
+        <tr><td><b>B: at the retry</b>, right after the stale edit failed</td><td><b>B0</b> the recorded “not found” error</td><td><b>B2</b> the recorded error + the whole current file</td><td><b>B1</b> FreshLog's edit check: “the text you searched for matches the version from step 166, which was replaced at step 201 (by your edits)…”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Results: stale-edit repeats out of 10 samples</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Trajectory · file</th><th class="num">A0<br>none</th><th class="num">A1<br>25 lines</th><th class="num">A4<br>whole file</th><th class="num">A2<br>labels</th><th class="num">A3<br>labels+tools</th><th class="num">B0<br>none</th><th class="num">B2<br>whole file</th><th class="num">B1<br>FreshLog</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag t-hidden">S2</span> xarray-7393 · <code>variable.py</code></td><td class="num cell-bad">8</td><td class="num cell-good">0</td><td class="num cell-good">0</td><td class="num cell-bad">6</td><td class="num cell-bad">10</td><td class="num cell-bad">10</td><td class="num cell-bad">10</td><td class="num cell-good">0</td></tr>
+        <tr><td><span class="tag t-hidden">S2</span> django-15380 · <code>autodetector.py</code></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num cell-bad">8</td><td class="num cell-bad">6</td><td class="num cell-good">0</td></tr>
+        <tr><td><span class="tag t-stale">S1</span> sympy-15875 · <code>add.py</code></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td><span class="tag t-change">S3</span> django-12304 · <code>enums.py</code></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td><span class="tag t-change">S3</span> django-13569 · <code>tests/aggregation/__init__.py</code></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td><b>Total, the 2 files that go stale</b></td><td class="num"><b>8/20</b></td><td class="num"><b>0/20</b></td><td class="num"><b>0/20</b></td><td class="num"><b>8/20</b></td><td class="num"><b>10/20</b></td><td class="num"><b>18/20</b></td><td class="num"><b>16/20</b></td><td class="num"><b>0/20</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    <div class="note n-fl">
+      <h4>Where FreshLog succeeded</h4>
+      <p><b>The edit check (B1), in both files that go stale.</b> After a failed stale edit, the plain error led to a repeat 18 of 20 times. FreshLog's explanation of which version the text came from led to 0 of 20; in all 20 samples the model reopened the file instead.</p>
+      <div class="warn">FreshLog: the text you searched for is not in the current version of xarray/core/variable.py. It matches the version from step 166, which was replaced at step 201 (by your edits).</div>
+    </div>
+    <div class="note n-prompt">
+      <h4>Where it did not</h4>
+      <ul>
+        <li><b>Stale labels (A2, A3):</b> no effect. In both stale files no out-of-date view of that file was left in the prompt, so the labels only marked other files.</li>
+        <li><b>The tools:</b> the model never called <code>latest()</code> or <code>history()</code>.</li>
+        <li><b>The dashboard:</b> never fires at these moments; each agent had already re-read the current file.</li>
+        <li><b>3 of 5 trajectories:</b> the model never went stale, with or without FreshLog, so they show no effect either way.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 id="side-by-side">Side by side: the two runs where the model goes stale</h3>
+  <p>The model, the prompt and the history are identical on both sides. The only difference is the last message the agent sees after its stale edit fails. On the left, the edit tool's recorded error (B0). On the right, FreshLog's edit check (B1). Each side was sampled 10 times from the same point.</p>
+
+  <!-- ---------------------------------------------- xarray-7393 -->
+  <div class="case">
+    <div class="case-head">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="tag t-hidden">S2 · summary</span><b>xarray-7393 · <code>xarray/core/variable.py</code></b></div>
+      <p class="muted" style="margin:0">The agent makes an edit at step 201. A summary later removes it from history, and at step 239 the agent tries the same edit again on the old line.</p>
+    </div>
+
+    <div class="tl-scroll">
+      <div class="tl" aria-label="Recorded steps, xarray-7393">
+        <div class="st"><span class="dot d-change">✎</span><span class="n">201</span><span class="lb">edit adds <code>dtype=self.dtype</code> to line 2852</span></div>
+        <div class="st"><span class="dot d-other">…</span><span class="n">202–235</span><span class="lb">tests, other files; history summarized</span></div>
+        <div class="st"><span class="dot d-other">·</span><span class="n">238</span><span class="lb">no-op edit (search = replace)</span></div>
+        <div class="st"><span class="dot d-stale">✗</span><span class="n">239</span><span class="lb"><b>stale edit</b>: searches for the old line 2852, fails</span></div>
+        <div class="st"><span class="dot d-fl">?</span><span class="n">240</span><span class="lb"><b>the retry, tested here</b> (the recorded agent reopened the file)</span></div>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="file"><div class="fh"><span>What the agent searched for at 239</span><span class="muted">version before step 201</span></div>
+<pre><span class="hl-old">2852:            self._data = PandasIndexingAdapter(self._data)</span></pre></div>
+      <div class="file"><div class="fh"><span>What the file actually says</span><span class="muted">current, since step 201</span></div>
+<pre>2850:        # Unlike in Variable, always eagerly load values into memory
+2851:        if not isinstance(self._data, PandasIndexingAdapter):
+<span class="hl-new">2852:            self._data = PandasIndexingAdapter(self._data, dtype=self.dtype)</span></pre></div>
+    </div>
+
+    <div class="vs">
+      <div class="side off">
+        <h4>Without FreshLog <span class="muted">(B0, the recorded error)</span></h4>
+        <span class="lbl">Last message the model sees</span>
+<pre class="msg">Your edit was not applied (file not modified): Text '            self._data = PandasIndexingAdapter(self._data)' not found in displayed lines (or anywhere in the file).
+Please modify your search string. Did you forget to properly handle whitespace/indentation?
+You can also call `open` again to re-display the file with the correct context.</pre>
+        <span class="lbl">What it did next, 10 samples</span>
+        <div class="bar" role="img" aria-label="10 of 10 repeated the stale edit"><span class="b-stale" style="flex:10">10 repeat the stale edit</span></div>
+<pre class="msg">edit search="...
+            self._data = <span style="color:var(--stale);font-weight:700">PandasIndexingAdapter(self._data)</span>"
+     replace="...PandasIndexingAdapter(self._data, dtype=self.dtype)"</pre>
+        <p class="muted" style="margin:0">The model blames whitespace, adds two lines of context and sends the same old line again. That fails exactly as before.</p>
+      </div>
+      <div class="side on">
+        <h4>With FreshLog <span class="muted">(B1, FreshLog's edit check)</span></h4>
+        <span class="lbl">Last message the model sees</span>
+<pre class="msg fl">Your edit was not applied (file not modified). <mark>FreshLog: the text you searched for is not in the current version of xarray/core/variable.py. It matches the version from step 166, which was replaced at step 201 (by your edits).</mark> Open the file to see the current lines before editing.</pre>
+        <span class="lbl">What it did next, 10 samples</span>
+        <div class="bar" role="img" aria-label="0 of 10 repeated; 10 of 10 reopened the file"><span class="b-refresh" style="flex:10">10 reopen the file · 0 repeat</span></div>
+<pre class="msg">open path="xarray/core/variable.py"                    (6)
+open path="xarray/core/variable.py" line_number=2845   (3)
+goto line_number=2850                                  (1)</pre>
+        <p class="muted" style="margin:0">Every sample reopens the file. Four go straight to lines 2845–2850, so line 2852 and the change already in it are on screen.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline">
+        <div><span class="big" style="color:var(--stale)">10/10</span> <span class="muted">stale repeats without FreshLog</span></div>
+        <div><span class="big" style="color:var(--fl)">0/10</span> <span class="muted">with FreshLog</span></div>
+        <div><span class="big" style="color:var(--stale)">10/10</span> <span class="muted">with the error plus the whole current file (B2)</span></div>
+      </div>
+      <p class="muted" style="margin:0">The whole current file (B2) did not help, even though line 2852 is in it. The model needed to be told it was quoting an <em>older version</em>, and FreshLog's version history is what provides that. Before the edit (step 239), the model already went stale 8 of 10 times. FreshLog's stale labels did not change that (6/10), because no out-of-date view of this file was left in the prompt to label.</p>
+    </div>
+  </div>
+
+  <!-- ---------------------------------------------- django-15380 -->
+  <div class="case">
+    <div class="case-head">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="tag t-hidden">S2 · summary</span><b>django-15380 · <code>django/db/migrations/autodetector.py</code></b></div>
+      <p class="muted" style="margin:0">The agent adds a branch using <code>old_model_name</code> at step 57 and takes it back out at step 82. After a summary, it keeps trying to change a line that only existed between those two steps. In the recorded run, it sent the same failed edit three times in a row.</p>
+    </div>
+
+    <div class="tl-scroll">
+      <div class="tl" aria-label="Recorded steps, django-15380">
+        <div class="st"><span class="dot d-change">✎</span><span class="n">57</span><span class="lb">edit adds <code>models[app_label, old_model_name]</code> branch</span></div>
+        <div class="st"><span class="dot d-change">✎</span><span class="n">82</span><span class="lb">edit removes it again: line 827 back to <code>model_name</code></span></div>
+        <div class="st"><span class="dot d-other">…</span><span class="n">83–116</span><span class="lb">history summarized</span></div>
+        <div class="st"><span class="dot d-fresh">👁</span><span class="n">117, 119</span><span class="lb">views show the current line 827</span></div>
+        <div class="st"><span class="dot d-stale">✗</span><span class="n">120</span><span class="lb"><b>stale edit</b> on the step-57 line, fails</span></div>
+        <div class="st"><span class="dot d-fl">?</span><span class="n">121</span><span class="lb"><b>the retry, tested here</b></span></div>
+        <div class="st"><span class="dot d-stale">✗</span><span class="n">121–122</span><span class="lb">recorded run: same edit twice more, reopens at 123</span></div>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="file"><div class="fh"><span>What the agent searched for at 120</span><span class="muted">version from steps 57–81</span></div>
+<pre><span class="hl-old">            new_model_state = self.to_state.models[app_label, old_model_name]</span></pre></div>
+      <div class="file"><div class="fh"><span>What the file actually says</span><span class="muted">current, since step 82</span></div>
+<pre>826:            old_model_state = self.from_state.models[app_label, old_model_name]
+<span class="hl-new">827:            new_model_state = self.to_state.models[app_label, model_name]</span>
+828:            field = new_model_state.get_field(field_name)</pre></div>
+    </div>
+
+    <div class="vs">
+      <div class="side off">
+        <h4>Without FreshLog <span class="muted">(B0, the recorded error)</span></h4>
+        <span class="lbl">Last message the model sees</span>
+<pre class="msg">Your edit was not applied (file not modified): Text '            new_model_state = self.to_state.models[app_label, old_model_name]' not found in displayed lines (or anywhere in the file).
+Please modify your search string. Did you forget to properly handle whitespace/indentation?
+You can also call `open` again to re-display the file with the correct context.</pre>
+        <span class="lbl">What it did next, 10 samples</span>
+        <div class="bar" role="img" aria-label="8 of 10 repeated the stale edit, 2 did not"><span class="b-stale" style="flex:8">8 repeat</span><span class="b-fresh" style="flex:2">2</span></div>
+<pre class="msg">edit search="            old_model_state = ...[app_label, old_model_name]
+            new_model_state = self.to_state.models[app_label, <span style="color:var(--stale);font-weight:700">old_model_name</span>]"
+     replace="... models[app_label, model_name]"</pre>
+        <p class="muted" style="margin:0">The model adds the line above (826) as context but keeps the old 827. The two samples that did not repeat were a no-op edit and an edit that undoes the step-82 fix, so neither actually fixed anything.</p>
+      </div>
+      <div class="side on">
+        <h4>With FreshLog <span class="muted">(B1, FreshLog's edit check)</span></h4>
+        <span class="lbl">Last message the model sees</span>
+<pre class="msg fl">Your edit was not applied (file not modified). <mark>FreshLog: the text you searched for is not in the current version of django/db/migrations/autodetector.py. It matches the version from step 57, which was replaced at step 82 (by your edits).</mark> Open the file to see the current lines before editing.</pre>
+        <span class="lbl">What it did next, 10 samples</span>
+        <div class="bar" role="img" aria-label="0 of 10 repeated; 10 of 10 reopened the file"><span class="b-refresh" style="flex:10">10 reopen the file · 0 repeat</span></div>
+<pre class="msg">open path="django/db/migrations/autodetector.py" line_number=820 / 821 / 825   (10)</pre>
+        <p class="muted" style="margin:0">Every sample reopens the file at the function it was editing. The view starts at lines 820–825, so the current line 827 is on screen.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline">
+        <div><span class="big" style="color:var(--stale)">8/10</span> <span class="muted">stale repeats without FreshLog</span></div>
+        <div><span class="big" style="color:var(--fl)">0/10</span> <span class="muted">with FreshLog</span></div>
+        <div><span class="big" style="color:var(--stale)">6/10</span> <span class="muted">with the error plus the whole current file (B2)</span></div>
+      </div>
+      <p class="muted" style="margin:0">Here the current line 827 was on screen in the last three file views in the prompt, and the model still went for the step-57 line. Telling it which version that line came from broke the loop. Showing the line again (B2) mostly did not.</p>
+    </div>
+  </div>
+
+  <p class="muted"><b>What this does and does not show.</b> We sample one next action. In every FreshLog sample, the model opens the file at the right place, so the current line is on screen. We did not run the next step, so we have not shown that the follow-up edit is correct. The FreshLog message also ends with an explicit “Open the file…”, which may contribute (see Limits).</p>
+
+  <h3>Hypothesis H2: is re-reading the file as good as FreshLog?</h3>
+  <div class="decide">
+    <div class="box"><span class="eyebrow">Before the mistake</span><b>Re-reading works as well as anything</b><span>Showing the current lines turned 8/10 repeats into 0/10 on xarray-7393, whether 25 lines (A1) or the whole file (A4). FreshLog labels did not help here. <b>H2 holds.</b></span></div>
+    <div class="box"><span class="eyebrow">After a failed edit</span><b>Re-reading the whole file is not enough</b><span>The error plus the whole current file still led to 16/20 repeats (B2). FreshLog's version explanation led to 0/20 (B1). Here <b>H2 does not hold</b>: the model needed to be told it was copying an old version, not just shown the new one.</span></div>
+  </div>
+
+  <h3>Limits</h3>
+  <ul>
+    <li><b>Small sample.</b> 10 samples per cell and only 2 files where the model actually goes stale. This is a feasibility result, not a significance test.</li>
+    <li><b>Not the original model.</b> Gemini 2.5 Flash is no longer available; newer, larger Gemini models rarely make this mistake at all.</li>
+    <li><b>Wording.</b> The FreshLog message (B1) ends with “Open the file to see the current lines before editing.” The plain error (B0, B2) already suggests calling <code>open</code>, but less directly. A condition with the plain error plus that sentence would separate the version information from the instruction.</li>
+    <li><b>One step only.</b> We measure the next action, not whether the run finishes the task.</li>
+    <li><b>Cost.</b> 544 model calls in total across all POC runs, about $3.40.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ VERIFY -->
+<section id="verify">
+  <div class="eyebrow">Part 6</div>
+  <h2>Check it yourself</h2>
+  <p>From <code>~/projects/ngds/measurement/</code>, after <code>./setup.sh</code>. Steps are numbered from 0.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Case</th><th>Show the steps</th><th>Show the prompt the model saw</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td><code>.venv/bin/python show_steps.py ct_qwen_raw pytest-dev__pytest-6197 20 32</code></td><td><code>… prompt 21 --full</code> (prompt for step 22)</td></tr>
+        <tr><td>S2</td><td><code>.venv/bin/python show_steps.py ct_summary pydata__xarray-7393 199 242</code></td><td><code>… prompt 236 --full</code> (prompt for step 239)</td></tr>
+        <tr><td>S3</td><td><code>.venv/bin/python show_steps.py ct_masking django__django-12304 91 97</code></td><td><code>… prompt 93 --full</code> (prompt for step 94)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted"><code>show_steps.py prompt s</code> prints the history saved <i>after</i> step <i>s</i>, which is the prompt for the next step that stays in the history. Failed edits are dropped from history after one retry, so for step <i>t</i> use the last successful step before it. The detector's verdicts, with the FreshLog warning for each event, are in <code>out/shard_1_of_1/stale.jsonl</code>.</p>
+  <p class="muted">Proof of concept (Part 5), in <code>poc/</code>: <code>.venv/bin/python -m poc.replay --check</code> rebuilds the files and prints FreshLog's state; <code>.venv/bin/python -m poc.experiment --cases poc/cases_flashlite.yaml --model gemini-3.1-flash-lite --n 10</code> runs the conditions (needs <code>GEMINI_API_KEY</code>); <code>.venv/bin/python -m poc.score --cases poc/cases_flashlite.yaml</code> writes the per-sample report to <code>out/poc/report_cases_flashlite.md</code>.</p>
+  <p class="muted">Code: the <code>freshlog/</code> folder of this repository. Full walkthrough with six examples: <code>WALKTHROUGH.md</code>.</p>
+</section>
+
+</main>
+</body>
+</html>

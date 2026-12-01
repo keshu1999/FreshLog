@@ -7,9 +7,9 @@ This repository holds FreshLog's code and the experiments behind its evaluation.
 | Part | Folder | Status |
 |---|---|---|
 | Refusing writes based on outdated reads, on LOCA-bench's mock services | [`experiments/loca/`](experiments/loca/) | added |
-| The FreshLog engine (v1 and v2) and the stale-edit detector | | to be added |
+| The FreshLog engine (v1 and v2) and the stale-edit detector | [`freshlog/`](freshlog/) | added |
 | Recorded SWE-agent and OpenHands runs: how often agents act on outdated views | | to be added |
-| Decision points: replaying stale moments with and without FreshLog | | to be added |
+| Decision points: replaying stale moments with and without FreshLog | [`experiments/decision-points/`](experiments/decision-points/) | added |
 | Live SWE-agent runs with FreshLog v2 | | to be added |
 
 ## Results so far
@@ -24,11 +24,13 @@ This repository holds FreshLog's code and the experiments behind its evaluation.
 
 In the pre-registered replication (15 new units), B4 − B0 was −35.9 points [−58.3, −13.9]. FreshLog's reply averaged 567 characters against 1,332 for the full record. An exploratory check found one cost: a refused call that moves several products also blocks the unchanged ones in it. This is a mechanism test with one task and one model, not a benchmark result.
 
+**Decision points** ([`experiments/decision-points/`](experiments/decision-points/), Qwen3-32B answering at 574 recorded stale moments from SWE-agent runs). Right after a failed stale edit, FreshLog v1's edit check raised stale repeats compared with the recorded error, by +3.3 points [+2.1, +4.5]. FreshLog v2's reply showed no clear change in stale repeats (+0.4 points [−0.8, +1.6]). It cut re-checks from 83.3% to 12.5% of answers and raised moving on, for example running a test, from 6.2% to 50.2%. Before the stale edit, adding the current lines of the changed region changed stale repeats by −2.7 points [−3.9, −1.4] at 1.6% more prompt tokens, while FreshLog's stale labels changed them by −0.9 [−2.0, +0.1]. Each result is one decision, not a whole run.
+
 ## Authors
 
 Keshav Sharma, Maithil Mehta and Sayonika Das.
 
-- **Keshav Sharma:** the GPU-cluster pipeline, the decision-point experiments and their analysis, and the LOCA-bench experiment.
+- **Keshav Sharma:** the FreshLog v2 improvements to the engine, the GPU-cluster pipeline, the decision-point experiments and their analysis, and the LOCA-bench experiment.
 - **Maithil Mehta:** the FreshLog engine, the stale-edit detector, the replay and scorer, and the live SWE-agent runs.
 - **Sayonika Das:** the OpenHands study, the stale-decision instrumentation and the blinded-review calibration.
 

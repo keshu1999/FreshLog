@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (1 lines total)]\n1:a = 1",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'a = 1' 'a = 2'",
+   "observation": "Text replaced. Please review the changes and make sure they are correct:\n\n[File: /testbed/pkg/mod.py (1 lines total)]\n1:a = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "submit",
+   "observation": "diff --git a/pkg/mod.py b/pkg/mod.py",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

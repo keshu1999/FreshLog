@@ -1,0 +1,35 @@
+# Step 4. vLLM + Qwen3-32B smoke test on one H200. Only after Step 1 AND Step 2 say DONE.
+#   cd pipeline/04_smoke
+#   condor_submit smoke.sub
+# About 40-75 min once it starts (vLLM starts twice: Phase A = authors' exact flags, Phase B = full checks).
+# Returns smoke_report.txt, smoke_report.json, smoke_authors_flags.json and the two vllm logs.
+include : ../site.sub.inc
+
+universe        = container
+container_image = $(VLLM_SIF_URL)
+executable      = smoke.sh
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = smoke_client.py, fixtures, ../common, ../02_model/qwen3_32b_manifest.tsv, $(MODEL_TAR_URL)
+transfer_output_files   = smoke_report.txt, checkpoints.txt, smoke_report.json, smoke_authors_flags.json, vllm.log, vllm_authors_flags.log
+transfer_output_remaps  = "checkpoints.txt = smoke_checkpoints.txt"
+
+log    = smoke.log
+output = smoke.out
+error  = smoke.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+# Disk: 65.5 GB tar + 65.5 GB unpacked (the tar is deleted after unpacking) + ~10 GB container
+request_disk        = 160GB
+
+queue 1

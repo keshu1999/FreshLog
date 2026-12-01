@@ -1,0 +1,79 @@
+diff --git a/poc/replay.py b/poc/replay.py
+index a00b00e..6a742ae 100644
+--- a/poc/replay.py
++++ b/poc/replay.py
+@@ -81,6 +81,11 @@ def _matches(path, view):
+     if not os.path.exists(path):
+         return False
+     lines = _lines(path)
++    # FreshLog v1-run patch 3: the window header states the file's total length ("(16 lines total)"); compare it too.
++    # Without this, an extra blank line after the printed lines passes (ct_qwen_masking django-13012 step 18) and every
++    # later window is off by one. This makes the fidelity check stricter, never looser.
++    if view.get("total") is not None and len(lines) != view["total"]:
++        return False
+     return all(0 < n <= len(lines) and lines[n - 1].rstrip() == txt.rstrip() for n, txt in view["lines"].items())
+ 
+ 
+@@ -93,6 +98,10 @@ def _apply_replace(path, search, replace, replace_all, view):
+     if replace_all:
+         candidates.append(text.replace(search, replace))
+     candidates += [text[:i] + replace + text[i + len(search):] for i in starts]
++    if not replace_all and len(starts) > 1:
++        # FreshLog v1-run patch 2: recorded runs show the tool replacing EVERY occurrence even with replace-all False
++        # ("Replaced 18 occurrences", ct_qwen_masking pytest-7982 step 45). Try that last; the printed window decides.
++        candidates.append(text.replace(search, replace))
+     for cand in candidates:
+         _write(path, cand)
+         if view is None or _matches(path, view):
+@@ -101,11 +110,38 @@ def _apply_replace(path, search, replace, replace_all, view):
+     return False
+ 
+ 
+-def _apply_insert(path, text, line):
++def _apply_insert(path, text, line, view=None):
+     lines = _lines(path) if os.path.exists(path) else []
+     new = text.split("\n")
+-    lines = lines + new if line is None else lines[:line] + new + lines[line:]
+-    _write(path, "\n".join(lines) + "\n")
++    # FreshLog v1-run patch 1: what the tool did can differ from its docs, so build the possible results and keep the
++    # one that matches the window the tool printed (as _apply_replace already does for edits). The original result
++    # is always candidate 0, so whenever it was right, nothing changes.
++    #   (a) position: documented "after <line>", but recorded windows show text landing AT <line>
++    #       (ct_qwen_raw pytest-6197 step 12: insert ... 5 -> "5:changedir = .")
++    #   (b) trailing newlines of the text add no empty lines: one dropped (ct_qwen_masking django-13012 step 21: 5 lines,
++    #       16 -> 21) or all of them (ct_masking django-12304 step 12: text ends "\n\n", tool shows 20 lines, not 21/22)
++    variants = [new]
++    if len(new) > 1 and new[-1] == "":
++        variants.append(new[:-1])
++        stripped = list(new)
++        while len(stripped) > 1 and stripped[-1] == "":
++            stripped.pop()
++        if stripped != new[:-1]:
++            variants.append(stripped)
++    candidates = []
++    for nv in variants:
++        if line is None:
++            candidates.append(lines + nv)
++        else:
++            candidates.append(lines[:line] + nv + lines[line:])
++            if line > 0:
++                candidates.append(lines[:line - 1] + nv + lines[line - 1:])
++    for cand in candidates:
++        _write(path, "\n".join(cand) + "\n")
++        if view is None or _matches(path, view):
++            return True
++    _write(path, "\n".join(candidates[0]) + "\n")
++    return False
+ 
+ 
+ def replay(case, verbose=False):
+@@ -132,7 +168,8 @@ def replay(case, verbose=False):
+                 if not os.path.exists(path) or not _apply_replace(path, e["search"], e["replace"], replace_all, ev["view"]):
+                     report["edit_unverified"].append(s)
+             elif e["op"] == "insert":
+-                _apply_insert(path, e["replace"], e["line"])
++                if not _apply_insert(path, e["replace"], e["line"], ev["view"]):
++                    report["edit_unverified"].append(s)
+         elif ev["shell"]:
+             source = "shell"
+             sh = ev["shell"]

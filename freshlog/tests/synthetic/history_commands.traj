@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "git diff",
+   "observation": "",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "git show HEAD:pkg/mod.py",
+   "observation": "x = 1",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "git stash",
+   "observation": "Saved",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

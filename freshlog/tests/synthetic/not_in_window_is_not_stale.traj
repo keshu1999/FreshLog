@@ -1,0 +1,29 @@
+{
+ "trajectory": [
+  {
+   "action": "open \"pkg/mod.py\"",
+   "observation": "[File: /testbed/pkg/mod.py (2 lines total)]\n1:a = 1\n2:b = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'a = 1' 'a = 2'",
+   "observation": "Text replaced. Please review the changes and make sure they are correct:\n\n[File: /testbed/pkg/mod.py (2 lines total)]\n1:a = 2\n2:b = 2",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  },
+  {
+   "action": "edit 'b = 2' 'b = 3'",
+   "observation": "Your edit was not applied (file not modified): Text 'b = 2' not found in displayed lines.\n\nHowever, we found the following occurrences of your search string in the file:\n\n- line 2\n",
+   "state": {
+    "open_file": "/testbed/pkg/mod.py",
+    "working_dir": "/testbed"
+   }
+  }
+ ],
+ "info": {}
+}

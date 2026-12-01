@@ -1,0 +1,33 @@
+# Step 3. Short GPU job that checks what an H200 machine lets the harness do. Only after Step 1 says DONE.
+#   cd pipeline/03_probe
+#   condor_submit probe.sub
+# About 5-15 min once it starts. Returns probe_report.txt.
+# It only RUNS the two containers from Step 1 and never builds one (CHTC requires builds to happen in build jobs).
+include : ../site.sub.inc
+
+universe   = vanilla
+executable = probe.sh
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = ../common, $(VLLM_SIF_URL), $(SWEB_SIF_URL)
+transfer_output_files   = probe_report.txt, checkpoints.txt
+transfer_output_remaps  = "checkpoints.txt = probe_checkpoints.txt"
+
+log    = probe.log
+output = probe.out
+error  = probe.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 4
+request_memory      = 32GB
+request_disk        = 40GB
+
+queue 1

@@ -1,0 +1,22 @@
+# The three stale moments tested by the POC. t = the step whose action was stale (numbered from 0).
+- id: S1
+  dataset: ct_masking
+  instance: sympy__sympy-15875
+  t: 10
+  file: sympy/core/add.py
+  repo: https://github.com/sympy/sympy.git
+  note: edits text that the agent's own steps 6 and 7 already changed
+- id: S2
+  dataset: ct_summary
+  instance: pydata__xarray-7393
+  t: 239
+  file: xarray/core/variable.py
+  repo: https://github.com/pydata/xarray.git
+  note: repeats the step-201 edit; the old line was summarized away
+- id: S3
+  dataset: ct_masking
+  instance: django__django-12304
+  t: 94
+  file: django/db/models/enums.py
+  repo: https://github.com/django/django.git
+  note: quotes a line that `git restore` removed at step 92

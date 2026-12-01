@@ -1,0 +1,42 @@
+# Step 6. GPU jobs: the decision points on Qwen3-32B, split into shards that run on several H200s at once.
+# Only after Step 5 returned 05_poc/poc_inputs.tgz AND the pilot (pilot.sub) was checked. NSHARDS is set from the
+# pilot's measured speed so that every shard stays well under 4-6 h (+is_resumable jobs restart from scratch if evicted).
+# In the v1 run, Step 5 built 598 of 618 cases and 587 were valid stale moments, about 290,000 requests at n=50.
+# The pilot sampled 7 cases x 10 conditions x 50 = 3,500 answers in 621 s with 0 errors (32-165 s per case, mean 89 s).
+# 587 cases x 89 s = about 14.5 GPU-hours, so 8 shards of about 73 cases: about 1.8 h of sampling each, plus about
+# 15 min to copy and load the model.
+#   cd pipeline/06_poc_sample
+#   condor_submit sample.sub
+# Returns poc_raw_<shard>.tgz, poc_sample_report_<shard>.txt and logs.
+# To change the number of shards, edit NSHARDS and the list in the queue line together.
+include : ../site.sub.inc
+NSHARDS = 8
+
+universe        = container
+container_image = $(VLLM_SIF_URL)
+executable      = sample.sh
+arguments       = $(SHARD) $(NSHARDS)
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = poc_sample.py, ../common, ../02_model/qwen3_32b_manifest.tsv, ../05_poc/poc_inputs.tgz, ../05_poc/freshlog-measurement-33dd8b3.tar, $(MODEL_TAR_URL)
+transfer_output_files   = poc_sample_report_$(SHARD).txt, poc_raw_$(SHARD).tgz, vllm_poc_$(SHARD).log, checkpoints.txt
+transfer_output_remaps  = "checkpoints.txt = sample_checkpoints_$(SHARD).txt"
+
+log    = sample_$(SHARD).log
+output = sample_$(SHARD).out
+error  = sample_$(SHARD).err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+request_disk        = 160GB
+
+queue SHARD in (1 2 3 4 5 6 7 8)
