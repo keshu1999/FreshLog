@@ -1,0 +1,14 @@
+#!/bin/bash
+# LOCA starts the filesystem and memory MCP servers with "npx @modelcontextprotocol/server-<name> ...", which would
+# download the newest version at run time. This runs the copy installed in the image instead (versions pinned in
+# loca.def), so every run uses the same server with no download. Any other npx call is logged and passed on unchanged.
+args=("$@")
+while [ ${#args[@]} -gt 0 ] && { [ "${args[0]}" = "-y" ] || [ "${args[0]}" = "--yes" ]; }; do
+  args=("${args[@]:1}")
+done
+case "${args[0]:-}" in
+  @modelcontextprotocol/server-filesystem) exec /opt/node/bin/mcp-server-filesystem "${args[@]:1}" ;;
+  @modelcontextprotocol/server-memory) exec /opt/node/bin/mcp-server-memory "${args[@]:1}" ;;
+esac
+echo "$(date '+%F %T') npx $*" >> "${HOME:-/tmp}/loca_shim_unexpected.log" 2>/dev/null
+exec /opt/node/bin/npx "$@"

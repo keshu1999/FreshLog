@@ -1,0 +1,24 @@
+# INTERACTIVE build job that makes the vLLM container, plus a SWE-bench task image that LOCA does not use, and
+# moves them into /staging. CHTC's Apptainer guide: "we require that you build containers while in an interactive
+# build job."
+#   condor_submit -i build_vllm.sub    (the job's prompt appears after about a minute)
+#   bash build_sifs.sh                 (run this AT THE JOB'S PROMPT, not on the access point; 20-60 min)
+#   exit                               (ends the job; build_report.txt comes back to this folder)
+# Build jobs have a 4-hour limit (CHTC interactive-job guide).
+include : site.sub.inc
+
+universe   = vanilla
+# CHTC: interactive jobs need an executable; /usr/bin/hostname is the placeholder their guide uses.
+executable = /usr/bin/hostname
+transfer_input_files = build_sifs.sh, ../common, site.sub.inc
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+
+log = build.log
+
++IsBuildJob    = true
+request_cpus   = 8
+request_memory = 16GB
+request_disk   = 60GB
+
+queue

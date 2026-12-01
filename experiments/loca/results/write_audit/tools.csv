@@ -1,0 +1,281 @@
+server,tool,kind,calls_in_probes,key_arguments,note,description
+calendar,calendar_create_event,write,0,,,[calendar] Creates a new event in Google Calendar
+calendar,calendar_delete_event,write,0,eventId,,[calendar] Deletes an event from the calendar
+calendar,calendar_get_event,read,0,eventId,,[calendar] Retrieves details of a specific event
+calendar,calendar_list_events,read,0,,,[calendar] Lists events within a specified time range
+calendar,calendar_update_event,write,0,eventId,,[calendar] Updates an existing event
+canvas,canvas_canvas_add_quiz_question,write,0,course_id quiz_id question_name,,[canvas] Add a question to a quiz
+canvas,canvas_canvas_create_account_report,write,0,account_id,,[canvas] Generate a report for an account
+canvas,canvas_canvas_create_assignment,write,0,course_id name,,[canvas] Create a new assignment in a Canvas course
+canvas,canvas_canvas_create_conversation,write,0,,,[canvas] Create a new conversation
+canvas,canvas_canvas_create_course,write,0,account_id name,,[canvas] Create a new course in Canvas
+canvas,canvas_canvas_create_module,write,0,course_id name prerequisite_module_ids,,[canvas] Create a new module in a course
+canvas,canvas_canvas_create_module_item,write,0,course_id module_id content_id,,[canvas] Add an item to a module
+canvas,canvas_canvas_create_quiz,write,0,course_id,,[canvas] Create a new quiz in a course
+canvas,canvas_canvas_create_rubric,write,0,course_id,,[canvas] Create a new rubric in a course
+canvas,canvas_canvas_create_user,write,0,account_id,,[canvas] Create a new user in an account
+canvas,canvas_canvas_delete_quiz,write,0,course_id quiz_id,,[canvas] Delete a quiz
+canvas,canvas_canvas_delete_quiz_question,write,0,course_id quiz_id question_id,,[canvas] Delete a quiz question
+canvas,canvas_canvas_enroll_user,write,0,course_id user_id,,[canvas] Enroll a user in a course
+canvas,canvas_canvas_get_account,read,0,account_id,,[canvas] Get account details
+canvas,canvas_canvas_get_account_reports,read,0,account_id,,[canvas] List available reports for an account
+canvas,canvas_canvas_get_assignment,read,0,course_id assignment_id,,[canvas] Get detailed information about a specific assignment
+canvas,canvas_canvas_get_conversation,read,0,conversation_id,,[canvas] Get details of a specific conversation
+canvas,canvas_canvas_get_course,read,2,course_id,,[canvas] Get detailed information about a specific course
+canvas,canvas_canvas_get_course_grades,read,0,course_id,,[canvas] Get grades for a course
+canvas,canvas_canvas_get_current_user,read,1,,,[canvas] Get current logged in user information
+canvas,canvas_canvas_get_dashboard,read,0,,,[canvas] Get user's dashboard information
+canvas,canvas_canvas_get_dashboard_cards,read,0,,,[canvas] Get dashboard course cards
+canvas,canvas_canvas_get_discussion_topic,read,0,course_id topic_id,,[canvas] Get details of a specific discussion topic
+canvas,canvas_canvas_get_file,read,0,file_id,,[canvas] Get information about a specific file
+canvas,canvas_canvas_get_module,read,0,course_id module_id,,[canvas] Get details of a specific module
+canvas,canvas_canvas_get_module_item,read,0,course_id module_id item_id,,[canvas] Get details of a specific module item
+canvas,canvas_canvas_get_page,read,0,course_id,,[canvas] Get content of a specific page
+canvas,canvas_canvas_get_quiz,read,0,course_id quiz_id,,[canvas] Get details of a specific quiz
+canvas,canvas_canvas_get_quiz_questions,read,0,course_id quiz_id,,[canvas] Get all questions for a quiz
+canvas,canvas_canvas_get_rubric,read,0,course_id rubric_id,,[canvas] Get details of a specific rubric
+canvas,canvas_canvas_get_submission,read,0,course_id assignment_id user_id,,[canvas] Get submission details for an assignment
+canvas,canvas_canvas_get_syllabus,read,0,course_id,,[canvas] Get course syllabus
+canvas,canvas_canvas_get_upcoming_assignments,read,0,,,[canvas] Get upcoming assignment due dates
+canvas,canvas_canvas_get_user_grades,read,0,,,[canvas] Get all grades for the current user
+canvas,canvas_canvas_get_user_profile,read,0,,,[canvas] Get current user's profile
+canvas,canvas_canvas_health_check,read,0,,,[canvas] Check the health and connectivity of the Canvas API
+canvas,canvas_canvas_list_account_courses,read,0,account_id,,[canvas] List courses for an account
+canvas,canvas_canvas_list_account_users,read,0,account_id,,[canvas] List users for an account
+canvas,canvas_canvas_list_announcements,read,4,course_id,,[canvas] List all announcements in a course
+canvas,canvas_canvas_list_assignments,read,0,course_id,,[canvas] List assignments for a course
+canvas,canvas_canvas_list_calendar_events,read,0,,,[canvas] List calendar events
+canvas,canvas_canvas_list_conversations,read,0,,,[canvas] List user's conversations
+canvas,canvas_canvas_list_courses,read,2,,,[canvas] List all courses for the current user
+canvas,canvas_canvas_list_discussion_topics,read,0,course_id,,[canvas] List all discussion topics in a course
+canvas,canvas_canvas_list_files,read,0,course_id folder_id,,[canvas] List files in a course or folder
+canvas,canvas_canvas_list_folders,read,0,course_id,,[canvas] List folders in a course
+canvas,canvas_canvas_list_module_items,read,0,course_id module_id,,[canvas] List all items in a module
+canvas,canvas_canvas_list_modules,read,0,course_id,,[canvas] List all modules in a course
+canvas,canvas_canvas_list_notifications,read,0,,,[canvas] List user's notifications
+canvas,canvas_canvas_list_pages,read,0,course_id,,[canvas] List pages in a course
+canvas,canvas_canvas_list_quizzes,read,0,course_id,,[canvas] List all quizzes in a course
+canvas,canvas_canvas_list_rubrics,read,0,course_id,,[canvas] List rubrics for a course
+canvas,canvas_canvas_list_sub_accounts,read,0,account_id,,[canvas] List sub-accounts for an account
+canvas,canvas_canvas_list_users,read,0,,,[canvas] List all available users (for demo purposes)
+canvas,canvas_canvas_login,read,2,login_id,"authenticates, changes no course data",[canvas] Login as a specific user
+canvas,canvas_canvas_logout,read,0,,"ends the session, changes no course data",[canvas] Logout the current user
+canvas,canvas_canvas_mark_module_item_complete,write,0,course_id module_id item_id,,[canvas] Mark a module item as complete
+canvas,canvas_canvas_post_to_discussion,write,0,course_id topic_id,,[canvas] Post a message to a discussion topic
+canvas,canvas_canvas_publish_quiz,write,0,course_id quiz_id,,[canvas] Publish a quiz to make it available to students
+canvas,canvas_canvas_start_quiz_attempt,write,0,course_id quiz_id,creates a quiz attempt,[canvas] Start a new quiz attempt
+canvas,canvas_canvas_submit_assignment,write,0,course_id assignment_id file_ids,,[canvas] Submit work for an assignment
+canvas,canvas_canvas_submit_grade,write,0,course_id assignment_id user_id,,[canvas] Submit a grade for a student's assignment (teacher only)
+canvas,canvas_canvas_update_assignment,write,0,course_id assignment_id name,,[canvas] Update an existing assignment
+canvas,canvas_canvas_update_course,write,0,course_id name,,[canvas] Update an existing course in Canvas
+canvas,canvas_canvas_update_quiz,write,0,course_id quiz_id,,[canvas] Update an existing quiz
+canvas,canvas_canvas_update_quiz_question,write,0,course_id quiz_id question_id question_name,,[canvas] Update a quiz question
+canvas,canvas_canvas_update_user_profile,write,0,name short_name,,[canvas] Update current user's profile
+claim_done,claim_done_claim_done,control,17,,ends the episode,[claim_done] claim the task is done
+email,email_check_connection,read,1,,,[email] Check email server connection status
+email,email_create_folder,write,1,folder_name,,[email] Create new email folder
+email,email_create_user,write,0,name,,[email] Create a new user account with mailbox
+email,email_delete_draft,write,0,draft_id,,[email] Delete draft
+email,email_delete_email,write,0,email_id,,[email] Delete an email
+email,email_delete_emails,write,0,email_ids,,[email] Delete multiple emails
+email,email_delete_folder,write,0,folder_name,,[email] Delete email folder
+email,email_download_attachment,read,0,email_id,,[email] Download email attachment information
+email,email_export_emails,read,0,folder export_path,,[email] Export emails to file for backup
+email,email_forward_email,write,1,email_id,,[email] Forward an email to other recipients
+email,email_get_current_user,read,2,,,[email] Get current logged in user information
+email,email_get_drafts,read,0,,,[email] Get list of saved drafts
+email,email_get_email_headers,read,0,email_id,,[email] Get complete email headers for technical analysis
+email,email_get_emails,read,3,folder,,[email] Get paginated list of emails from specified folder
+email,email_get_folders,read,2,,,[email] Get list of available email folders
+email,email_get_mailbox_stats,read,0,folder_name,,[email] Get mailbox statistics
+email,email_get_unread_count,read,0,folder_name,,[email] Get unread message count
+email,email_import_emails,write,0,import_path target_folder,,[email] Import emails from backup file to IMAP server
+email,email_list_users,read,0,,,[email] List all available users (for demo purposes)
+email,email_login,read,4,,,[email] Login as a specific user
+email,email_logout,read,2,,"ends the session, changes no mail",[email] Logout the current user
+email,email_mark_emails,write,0,email_ids,,[email] Mark multiple emails with status (read/unread/important/not_important)
+email,email_move_email,write,1,email_id target_folder,,[email] Move email to another folder
+email,email_move_emails,write,0,email_ids target_folder,,[email] Move multiple emails to another folder
+email,email_read_email,read,0,email_id,,[email] Read full content of a specific email
+email,email_reply_email,write,0,email_id,,[email] Reply to an email
+email,email_save_draft,write,4,,,[email] Save email draft
+email,email_search_emails,read,4,folder,,[email] Search emails with query string (sorted by date descending)
+email,email_send_email,write,24,,,"[email] Send an email with optional HTML body, CC, BCC, and attachments"
+email,email_update_draft,write,0,draft_id,,[email] Update existing draft
+excel,excel_apply_formula,write,0,filepath sheet_name,,[excel] 
+excel,excel_copy_range,write,0,filepath sheet_name target_sheet,,[excel] Copy a range of cells to another location.
+excel,excel_copy_worksheet,write,0,filepath source_sheet target_sheet,,[excel] Copy worksheet within workbook.
+excel,excel_create_chart,write,0,filepath sheet_name data_range,,[excel] Create chart in worksheet.
+excel,excel_create_pivot_table,write,0,filepath sheet_name data_range,,[excel] Create pivot table in worksheet.
+excel,excel_create_table,write,0,filepath sheet_name data_range table_name,,[excel] Creates a native Excel table from a specified range of data.
+excel,excel_create_workbook,write,2,filepath,,[excel] Create new Excel workbook.
+excel,excel_create_worksheet,write,0,filepath sheet_name,,[excel] Create new worksheet in workbook.
+excel,excel_delete_range,write,0,filepath sheet_name,,[excel] Delete a range of cells and shift remaining cells.
+excel,excel_delete_sheet_columns,write,0,filepath sheet_name,,[excel] Delete one or more columns starting at the specified column.
+excel,excel_delete_sheet_rows,write,0,filepath sheet_name,,[excel] Delete one or more rows starting at the specified row.
+excel,excel_delete_worksheet,write,0,filepath sheet_name,,[excel] Delete worksheet from workbook.
+excel,excel_format_range,write,0,filepath sheet_name,,[excel] Apply formatting to a range of cells.
+excel,excel_get_data_validation_info,read,0,filepath sheet_name,,[excel] 
+excel,excel_get_merged_cells,read,0,filepath sheet_name,,[excel] Get merged cells in a worksheet.
+excel,excel_get_workbook_metadata,read,2,filepath,,"[excel] Get metadata about workbook including sheets, ranges, etc."
+excel,excel_insert_columns,write,0,filepath sheet_name,,[excel] Insert one or more columns starting at the specified column.
+excel,excel_insert_rows,write,0,filepath sheet_name,,[excel] Insert one or more rows starting at the specified row.
+excel,excel_merge_cells,write,0,filepath sheet_name,,[excel] Merge a range of cells.
+excel,excel_read_data_from_excel,read,13,filepath sheet_name,,[excel] 
+excel,excel_rename_worksheet,write,0,filepath old_name new_name,,[excel] Rename worksheet in workbook.
+excel,excel_unmerge_cells,write,0,filepath sheet_name,,[excel] Unmerge a range of cells.
+excel,excel_validate_excel_range,read,0,filepath sheet_name,checks a range,[excel] Validate if a range exists and is properly formatted.
+excel,excel_validate_formula_syntax,read,0,filepath sheet_name,checks a formula,[excel] Validate Excel formula syntax without applying it.
+excel,excel_write_data_to_excel,write,0,filepath sheet_name,,[excel] 
+filesystem,filesystem_create_directory,write,11,path,,"[filesystem] Create a new directory or ensure a directory exists. Can create multiple nested directories in one operation. If the directory already exists, this"
+filesystem,filesystem_directory_tree,read,0,path,,"[filesystem] Get a recursive tree view of files and directories as a JSON structure. Each entry includes 'name', 'type' (file/directory), and 'children' for dir"
+filesystem,filesystem_edit_file,write,2,path,,[filesystem] Make line-based edits to a text file. Each edit replaces exact line sequences with new content. Returns a git-style diff showing the changes made. 
+filesystem,filesystem_get_file_info,read,0,path,,"[filesystem] Retrieve detailed metadata about a file or directory. Returns comprehensive information including size, creation time, last modified time, permissi"
+filesystem,filesystem_list_allowed_directories,read,9,,,[filesystem] Returns the list of directories that this server is allowed to access. Subdirectories within these allowed directories are also accessible. Use thi
+filesystem,filesystem_list_directory,read,11,path,,[filesystem] Get a detailed listing of all files and directories in a specified path. Results clearly distinguish between files and directories with [FILE] and 
+filesystem,filesystem_list_directory_with_sizes,read,0,path,,"[filesystem] Get a detailed listing of all files and directories in a specified path, including sizes. Results clearly distinguish between files and directories"
+filesystem,filesystem_move_file,write,16,,,"[filesystem] Move or rename files and directories. Can move files between directories and rename them in a single operation. If the destination exists, the oper"
+filesystem,filesystem_read_file,read,17,path,,[filesystem] Read the complete contents of a file as text. DEPRECATED: Use read_text_file instead.
+filesystem,filesystem_read_media_file,read,5,path,,[filesystem] Read an image or audio file. Returns the base64 encoded data and MIME type. Only works within allowed directories.
+filesystem,filesystem_read_multiple_files,read,0,paths,,[filesystem] Read the contents of multiple files simultaneously. This is more efficient than reading files one by one when you need to analyze or compare multip
+filesystem,filesystem_read_text_file,read,31,path,,[filesystem] Read the complete contents of a file from the file system as text. Handles various text encodings and provides detailed error messages if the file 
+filesystem,filesystem_search_files,read,29,path,,[filesystem] Recursively search for files and directories matching a pattern. The patterns should be glob-style patterns that match paths relative to the workin
+filesystem,filesystem_write_file,write,7,path,,[filesystem] Create a new file or completely overwrite an existing file with new content. Use with caution as it will overwrite existing files without warning. 
+google_cloud,google_cloud_bigquery_cancel_job,write,0,job_id,,[google_cloud] Cancel a BigQuery job
+google_cloud,google_cloud_bigquery_create_dataset,write,4,dataset_id,,[google_cloud] Create a new BigQuery dataset
+google_cloud,google_cloud_bigquery_export_table,read,0,dataset_id table_id destination_bucket destination_path,,[google_cloud] Export BigQuery table to Cloud Storage
+google_cloud,google_cloud_bigquery_get_dataset_info,read,3,dataset_id,,[google_cloud] Get detailed information about a BigQuery dataset
+google_cloud,google_cloud_bigquery_list_datasets,read,6,,,[google_cloud] List all BigQuery datasets in the project
+google_cloud,google_cloud_bigquery_list_jobs,read,0,,,[google_cloud] List BigQuery jobs
+google_cloud,google_cloud_bigquery_load_csv_data,write,13,dataset_id table_id csv_file_path,,[google_cloud] Load data from CSV file to BigQuery table
+google_cloud,google_cloud_bigquery_run_query,either,121,,"SQL: SELECT reads, INSERT/UPDATE/DELETE/CREATE/DROP/MERGE write",[google_cloud] Execute a BigQuery SQL query
+google_cloud,google_cloud_compute_create_instance,write,0,instance_name,,[google_cloud] Create a new Compute Engine instance
+google_cloud,google_cloud_compute_delete_instance,write,0,instance_name,,[google_cloud] Delete a Compute Engine instance
+google_cloud,google_cloud_compute_get_instance,read,0,instance_name,,[google_cloud] Get detailed information about a Compute Engine instance
+google_cloud,google_cloud_compute_list_instances,read,0,,,[google_cloud] List Compute Engine instances
+google_cloud,google_cloud_compute_list_zones,read,0,,,[google_cloud] List all available Compute Engine zones
+google_cloud,google_cloud_compute_restart_instance,write,0,instance_name,changes the instance state,[google_cloud] Restart a Compute Engine instance
+google_cloud,google_cloud_compute_start_instance,write,0,instance_name,changes the instance state,[google_cloud] Start a Compute Engine instance
+google_cloud,google_cloud_compute_stop_instance,write,0,instance_name,changes the instance state,[google_cloud] Stop a Compute Engine instance
+google_cloud,google_cloud_compute_wait_for_operation,read,0,operation_name,"waits, changes nothing",[google_cloud] Wait for a Compute Engine operation to complete
+google_cloud,google_cloud_logging_create_log_bucket,write,0,bucket_id,,[google_cloud] Create a log bucket for storing logs
+google_cloud,google_cloud_logging_create_log_sink,write,0,sink_name,,[google_cloud] Create a log sink to export logs to another service
+google_cloud,google_cloud_logging_delete_log,write,0,log_name,,[google_cloud] Delete a log
+google_cloud,google_cloud_logging_delete_log_sink,write,0,sink_name,,[google_cloud] Delete a log sink
+google_cloud,google_cloud_logging_list_log_buckets,read,0,,,[google_cloud] List all log buckets in the project
+google_cloud,google_cloud_logging_list_log_sinks,read,0,,,[google_cloud] List all log sinks in the project
+google_cloud,google_cloud_logging_list_logs,read,0,,,[google_cloud] List all log names in the project
+google_cloud,google_cloud_logging_read_logs,read,0,,,[google_cloud] Read recent log entries from Cloud Logging
+google_cloud,google_cloud_logging_write_log,write,0,log_name,,[google_cloud] Write a log entry to Cloud Logging
+google_cloud,google_cloud_storage_copy_object,write,0,source_bucket dest_bucket,,[google_cloud] Copy an object between Cloud Storage buckets
+google_cloud,google_cloud_storage_create_bucket,write,1,bucket_name,,[google_cloud] Create a new Cloud Storage bucket
+google_cloud,google_cloud_storage_delete_object,write,0,bucket_name blob_name,,[google_cloud] Delete an object from Cloud Storage bucket
+google_cloud,google_cloud_storage_download_file,read,0,bucket_name source_blob_name destination_file_path,,[google_cloud] Download a file from Cloud Storage bucket
+google_cloud,google_cloud_storage_enable_versioning,write,0,bucket_name,changes a bucket setting,[google_cloud] Enable or disable versioning for a Cloud Storage bucket
+google_cloud,google_cloud_storage_generate_signed_url,read,0,bucket_name blob_name,"returns a URL, changes nothing",[google_cloud] Generate a signed URL for temporary access to a Cloud Storage object
+google_cloud,google_cloud_storage_get_bucket_info,read,0,bucket_name,,[google_cloud] Get detailed information about a Cloud Storage bucket
+google_cloud,google_cloud_storage_get_bucket_size,read,0,bucket_name,,[google_cloud] Get size statistics for a Cloud Storage bucket
+google_cloud,google_cloud_storage_list_buckets,read,1,,,[google_cloud] List all Cloud Storage buckets
+google_cloud,google_cloud_storage_list_objects,read,0,bucket_name,,[google_cloud] List objects in a Cloud Storage bucket
+google_cloud,google_cloud_storage_move_object,write,0,source_bucket dest_bucket,,[google_cloud] Move an object between Cloud Storage buckets
+google_cloud,google_cloud_storage_set_bucket_lifecycle,write,0,bucket_name,,[google_cloud] Set lifecycle rules for a Cloud Storage bucket
+google_cloud,google_cloud_storage_upload_file,write,0,bucket_name source_file_path destination_blob_name,,[google_cloud] Upload a file to Cloud Storage bucket
+google_sheet,google_sheet_add_columns,write,0,spreadsheet_id sheet,,[google_sheet] Add columns to a sheet in a Google Spreadsheet.
+google_sheet,google_sheet_add_rows,write,0,spreadsheet_id sheet,,[google_sheet] Add rows to a sheet in a Google Spreadsheet.
+google_sheet,google_sheet_batch_update_cells,write,4,spreadsheet_id sheet,,[google_sheet] Batch update multiple ranges in a Google Spreadsheet.
+google_sheet,google_sheet_copy_sheet,write,0,src_sheet dst_sheet,,[google_sheet] Copy a sheet from one spreadsheet to another.
+google_sheet,google_sheet_create_sheet,write,2,spreadsheet_id,,[google_sheet] Create a new sheet tab in an existing Google Spreadsheet.
+google_sheet,google_sheet_create_spreadsheet,write,2,,,[google_sheet] Create a new Google Spreadsheet.
+google_sheet,google_sheet_get_multiple_sheet_data,read,0,,,[google_sheet] Get data from multiple specific ranges in Google Spreadsheets.
+google_sheet,google_sheet_get_multiple_spreadsheet_summary,read,0,spreadsheet_ids,,"[google_sheet] Get a summary of multiple Google Spreadsheets, including sheet names, headers, and the first few rows of data for each sheet."
+google_sheet,google_sheet_get_sheet_data,read,7,spreadsheet_id sheet range,,[google_sheet] Get data from a specific sheet in a Google Spreadsheet.
+google_sheet,google_sheet_get_sheet_formulas,read,0,spreadsheet_id sheet range,,[google_sheet] Get formulas from a specific sheet in a Google Spreadsheet.
+google_sheet,google_sheet_list_sheets,read,3,spreadsheet_id,,[google_sheet] List all sheets in a Google Spreadsheet.
+google_sheet,google_sheet_list_spreadsheets,read,1,,,"[google_sheet] List all spreadsheets in the configured Google Drive folder. If no folder is configured, lists spreadsheets from 'My Drive'."
+google_sheet,google_sheet_rename_sheet,write,1,sheet new_name,,[google_sheet] Rename a sheet in a Google Spreadsheet.
+google_sheet,google_sheet_share_spreadsheet,write,0,spreadsheet_id,,"[google_sheet] Share a Google Spreadsheet with multiple users via email, assigning specific roles."
+google_sheet,google_sheet_update_cells,write,0,spreadsheet_id sheet range,,[google_sheet] Update cells in a Google Spreadsheet.
+memory,memory_add_observations,write,1,,,[memory] Add new observations to existing entities in the knowledge graph
+memory,memory_create_entities,write,0,,,[memory] Create multiple new entities in the knowledge graph
+memory,memory_create_relations,write,0,,,[memory] Create multiple new relations between entities in the knowledge graph. Relations should be in active voice
+memory,memory_delete_entities,write,0,,,[memory] Delete multiple entities and their associated relations from the knowledge graph
+memory,memory_delete_observations,write,0,,,[memory] Delete specific observations from entities in the knowledge graph
+memory,memory_delete_relations,write,0,,,[memory] Delete multiple relations from the knowledge graph
+memory,memory_open_nodes,read,1,,,[memory] Open specific nodes in the knowledge graph by their names
+memory,memory_read_graph,read,0,,,[memory] Read the entire knowledge graph
+memory,memory_search_nodes,read,2,,,[memory] Search for nodes in the knowledge graph based on a query
+pdf_tools,pdf_tools_extract_pdf_pages,read,0,source_path output_path,,[pdf_tools] Extract specific pages from a PDF and create a new PDF.
+pdf_tools,pdf_tools_get_pdf_info,read,0,pdf_file_path,,[pdf_tools] Get basic information about a PDF file including page count.
+pdf_tools,pdf_tools_merge_pdfs,write,2,pdf_paths output_path,writes a new PDF file,[pdf_tools] Merge multiple PDF files into one.
+pdf_tools,pdf_tools_read_pdf_pages,read,0,pdf_file_path,,[pdf_tools] Read content from PDF file for specified page range.
+pdf_tools,pdf_tools_search_pdf_content,read,0,pdf_file_path,,[pdf_tools] Search for regex pattern in PDF content and return paginated results.
+pdf_tools,pdf_tools_search_pdf_go_page,read,0,search_id,,[pdf_tools] Go to specific page of search results.
+pdf_tools,pdf_tools_search_pdf_info,read,0,search_id,,[pdf_tools] Get information about a search session.
+pdf_tools,pdf_tools_search_pdf_next_page,read,0,search_id,,[pdf_tools] Get next page of search results.
+pdf_tools,pdf_tools_search_pdf_prev_page,read,0,search_id,,[pdf_tools] Get previous page of search results.
+python_execute,python_execute_python_execute,either,24,,runs Python in the agent workspace (uv run),"[python_execute] Execute Python code directly under the agent workspace, and returns stdout, stderr, return code, and execution time in a structured format."
+snowflake,snowflake_append_insight,write,0,,,[snowflake] Add a data insight to the memo
+snowflake,snowflake_create_table,write,0,,DDL,[snowflake] Create a new table in the Snowflake database
+snowflake,snowflake_describe_table,read,0,table_name,,[snowflake] Get the schema information for a specific table
+snowflake,snowflake_list_databases,read,0,,,[snowflake] List all available databases in Snowflake
+snowflake,snowflake_list_schemas,read,0,,,[snowflake] List all schemas in a database
+snowflake,snowflake_list_tables,read,0,,,[snowflake] List all tables in a specific database and schema
+snowflake,snowflake_read_query,read,0,,SQL SELECT,[snowflake] Execute a SELECT query.
+snowflake,snowflake_write_query,write,0,,SQL that changes data,"[snowflake] Execute an INSERT, UPDATE, or DELETE query on the Snowflake database"
+terminal,terminal_run_command,either,3,,"shell command, limited to the agent workspace",[terminal] Allows command (CLI) execution in the directory: /var/lib/condor/execute/slot2/dir_1456448/scratch/loca_out/tasks/ExcelMarketResearchS2LEnv/state0/ag
+terminal,terminal_show_security_rules,read,0,,,[terminal] Show what commands and operations are allowed in this environment.
+woocommerce,woocommerce_woo_coupons_create,write,0,,,[woocommerce] Create a new coupon
+woocommerce,woocommerce_woo_coupons_delete,write,0,couponId,,[woocommerce] Delete a coupon
+woocommerce,woocommerce_woo_coupons_get,read,0,couponId,,[woocommerce] Get a specific coupon by ID
+woocommerce,woocommerce_woo_coupons_list,read,0,,,"[woocommerce] List coupons with optional filters. IMPORTANT: Use perPage parameter to control how many results to return (default is 10, max is 100). Use page p"
+woocommerce,woocommerce_woo_coupons_update,write,0,couponId,,[woocommerce] Update a coupon
+woocommerce,woocommerce_woo_customers_create,write,0,,,[woocommerce] Create a new customer
+woocommerce,woocommerce_woo_customers_get,read,0,customerId,,[woocommerce] Get a specific customer by ID
+woocommerce,woocommerce_woo_customers_list,read,5,,,"[woocommerce] List customers with optional filters. IMPORTANT: Use perPage parameter to control how many results to return (default is 10, max is 100). Use page"
+woocommerce,woocommerce_woo_customers_update,write,0,customerId,,[woocommerce] Update a customer
+woocommerce,woocommerce_woo_orders_batch_update,write,0,,,[woocommerce] Batch update orders
+woocommerce,woocommerce_woo_orders_create,write,0,,,[woocommerce] Create a new order
+woocommerce,woocommerce_woo_orders_delete,write,0,orderId,,[woocommerce] Delete an order
+woocommerce,woocommerce_woo_orders_get,read,0,orderId,,[woocommerce] Get a specific order by ID
+woocommerce,woocommerce_woo_orders_list,read,4,,,"[woocommerce] List orders with optional filters. IMPORTANT: Use perPage parameter to control how many results to return (default is 10, max is 100). Use page pa"
+woocommerce,woocommerce_woo_orders_notes_create,write,0,orderId,,[woocommerce] Add a note to an order
+woocommerce,woocommerce_woo_orders_refunds_create,write,0,orderId,,[woocommerce] Create a refund for an order
+woocommerce,woocommerce_woo_orders_update,write,0,orderId,,[woocommerce] Update an order
+woocommerce,woocommerce_woo_payment_gateways_get,read,0,gatewayId,,[woocommerce] Get a payment gateway
+woocommerce,woocommerce_woo_payment_gateways_list,read,0,,,[woocommerce] List payment gateways
+woocommerce,woocommerce_woo_payment_gateways_update,write,0,gatewayId,,[woocommerce] Update a payment gateway
+woocommerce,woocommerce_woo_products_batch_update,write,0,,,[woocommerce] Batch update products
+woocommerce,woocommerce_woo_products_categories_create,write,0,,,[woocommerce] Create a new product category
+woocommerce,woocommerce_woo_products_categories_list,read,2,,,[woocommerce] List product categories. Use perPage and page parameters for pagination (default: 10 items per page).
+woocommerce,woocommerce_woo_products_create,write,0,,,[woocommerce] Create a new product
+woocommerce,woocommerce_woo_products_delete,write,0,productId,,[woocommerce] Delete a product
+woocommerce,woocommerce_woo_products_get,read,0,productId,,[woocommerce] Get a specific product by ID
+woocommerce,woocommerce_woo_products_list,read,4,,,"[woocommerce] List products with optional filters. IMPORTANT: Use perPage parameter to control how many results to return (default is 10, max is 100). Use page "
+woocommerce,woocommerce_woo_products_reviews_list,read,0,productId,,[woocommerce] List product reviews. Use perPage and page parameters for pagination (default: 10 items per page).
+woocommerce,woocommerce_woo_products_tags_list,read,0,,,[woocommerce] List product tags. Use perPage and page parameters for pagination (default: 10 items per page).
+woocommerce,woocommerce_woo_products_update,write,6,productId,,[woocommerce] Update a product
+woocommerce,woocommerce_woo_products_variations_list,read,0,productId,,[woocommerce] List product variations. Use perPage and page parameters for pagination (default: 10 items per page).
+woocommerce,woocommerce_woo_reports_customers,read,0,,a report,[woocommerce] Get customers report
+woocommerce,woocommerce_woo_reports_low_stock,read,0,,a report,[woocommerce] Get low stock report. Use perPage and page parameters to control pagination.
+woocommerce,woocommerce_woo_reports_orders,read,0,,a report,[woocommerce] Get orders report
+woocommerce,woocommerce_woo_reports_products,read,0,,a report,[woocommerce] Get products report. Use perPage and page parameters to control pagination.
+woocommerce,woocommerce_woo_reports_sales,read,0,,a report,[woocommerce] Get sales report
+woocommerce,woocommerce_woo_reports_stock,read,0,,a report,[woocommerce] Get stock report. Use perPage and page parameters to control pagination.
+woocommerce,woocommerce_woo_reports_top_sellers,read,0,,a report,[woocommerce] Get top sellers report. Use perPage and page parameters to control pagination.
+woocommerce,woocommerce_woo_settings_get,read,0,groupId,,[woocommerce] Get settings for a group
+woocommerce,woocommerce_woo_settings_list,read,0,,,[woocommerce] List settings groups
+woocommerce,woocommerce_woo_shipping_zone_methods_create,write,0,zoneId methodId,,[woocommerce] Add a method to a shipping zone
+woocommerce,woocommerce_woo_shipping_zone_methods_list,read,0,zoneId,,[woocommerce] List methods for a shipping zone
+woocommerce,woocommerce_woo_shipping_zones_create,write,0,name,,[woocommerce] Create a shipping zone
+woocommerce,woocommerce_woo_shipping_zones_get,read,0,zoneId,,[woocommerce] Get a shipping zone
+woocommerce,woocommerce_woo_shipping_zones_list,read,0,,,[woocommerce] List shipping zones
+woocommerce,woocommerce_woo_shipping_zones_update,write,0,zoneId name,,[woocommerce] Update a shipping zone
+woocommerce,woocommerce_woo_system_status,read,0,,,[woocommerce] Get system status information
+woocommerce,woocommerce_woo_system_tools_list,read,0,,,[woocommerce] List system tools
+woocommerce,woocommerce_woo_system_tools_run,write,0,toolId,"runs a store maintenance tool, which can change data",[woocommerce] Run a system tool
+woocommerce,woocommerce_woo_tax_classes_list,read,0,,,[woocommerce] List tax classes
+woocommerce,woocommerce_woo_tax_rates_create,write,0,name,,[woocommerce] Create a tax rate
+woocommerce,woocommerce_woo_tax_rates_get,read,0,rateId,,[woocommerce] Get a tax rate
+woocommerce,woocommerce_woo_tax_rates_list,read,0,,,[woocommerce] List tax rates. Use perPage and page parameters to control pagination.
+woocommerce,woocommerce_woo_webhooks_create,write,0,name,,[woocommerce] Create a webhook
+woocommerce,woocommerce_woo_webhooks_list,read,0,,,[woocommerce] List webhooks. Use perPage and page parameters to control pagination.

@@ -1,0 +1,24 @@
+# INTERACTIVE build job that makes the LOCA-bench container and moves it into /staging.
+# CHTC's Apptainer guide: "we require that you build containers while in an interactive build job."
+#   condor_submit -i build_loca.sub    (the job's prompt appears after about a minute)
+#   bash build_loca_sif.sh             (run this AT THE JOB'S PROMPT, not on the access point; about 15-40 min)
+#   exit                               (ends the job; loca_build_report.txt and loca_build_info.txt come back here)
+# A container under 1 GB is then moved by hand to the folder loca.sub.inc names (CHTC keeps files under 1 GB in /home).
+# Build jobs have a 4-hour limit (CHTC interactive-job guide). Needs internet (GitHub, PyPI, npm, nodejs.org).
+include : site.sub.inc
+
+universe   = vanilla
+# CHTC: interactive jobs need an executable; /usr/bin/hostname is the placeholder their guide uses.
+executable = /usr/bin/hostname
+transfer_input_files = build_loca_sif.sh, ../container/loca.def, ../container/shims, ../common, site.sub.inc
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+
+log = build.log
+
++IsBuildJob    = true
+request_cpus   = 8
+request_memory = 16GB
+request_disk   = 40GB
+
+queue

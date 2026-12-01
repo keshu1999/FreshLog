@@ -1,0 +1,113 @@
+# Apptainer definition of the LOCA-bench container. We built it with build_loca_sif.sh inside an
+# interactive HTCondor build job (../htcondor/). It also builds with apptainer build on a Linux machine (../README.md).
+#
+# It follows LOCA-bench's own setup at the pinned commit (README: "uv venv --python 3.10" then install.sh), with
+# changes that make it reproducible and runnable without downloads at job time:
+#   * install.sh's steps are repeated here with fixed versions instead of "latest" (Node.js, the two npm MCP
+#     servers, the two uv tools). Python packages are resolved as of LOCA's last commit date (UV_EXCLUDE_NEWER).
+#   * install.sh uses sudo apt-get and installs into $HOME. The base image already has gcc and Python headers, so no
+#     apt-get is needed, and everything goes under /opt.
+#   * LOCA starts some MCP servers through "uv --directory mcp_convert run ..." (mcp_convert needs Python >= 3.12),
+#     "npx <package>" and "uvx <package>", which would resolve or download at run time. Those environments are
+#     built here once, and three small launchers in /opt/loca-shims (first on PATH) run the pre-installed copies.
+#     Any other npx/uvx/uv call goes through unchanged and is logged to $HOME/loca_shim_unexpected.log.
+# Pins: keep in sync with ../common/loca.env (build_loca_sif.sh checks LOCA_COMMIT). Looked up 2026-11-17.
+
+Bootstrap: docker
+# python:3.10-bookworm (Docker Hub, tag updated 2026-10-06), pinned by its index digest
+From: python@sha256:f72a86806f92fe13a49f49aeca1db0b19ea5cf4a0470b842a01b0e14314945b8
+
+%labels
+    freshlog.loca_commit 8b6fac49d9edd92922593e703b74ea255357c3ec
+    freshlog.resolve_date 2026-04-30
+    freshlog.build v1
+
+%files
+    shims /opt/loca-shims
+
+%post
+    set -eu
+    LOCA_REPO=https://github.com/hkust-nlp/LOCA-bench.git
+    LOCA_COMMIT=8b6fac49d9edd92922593e703b74ea255357c3ec
+    RESOLVE_DATE=2026-04-30T00:00:00Z          # LOCA's last commit: 2026-04-29
+    UV_VERSION=0.13.6                           # newest uv at least two weeks old on 2026-11-17
+    NODE_VERSION=v24.15.0                       # install.sh: Node 24; newest 24.x on the resolve date
+    NODE_SHA256=472655581fb851559730c48763e0c9d3bc25975c59d518003fc0849d3e4ba0f6   # nodejs.org SHASUMS256.txt
+    NPM_FS=@modelcontextprotocol/server-filesystem@2026.1.14   # newest before the resolve date
+    NPM_MEM=@modelcontextprotocol/server-memory@2026.1.26
+    CLI_MCP=cli-mcp-server==0.2.5               # terminal server (uvx)
+    PDF_MCP=pdf-tools-mcp==0.1.4                # pdf_tools server (uvx)
+    PY_MCP_CONVERT=3.12                         # mcp_convert/pyproject.toml: requires-python >= 3.12
+
+    export UV_EXCLUDE_NEWER="$RESOLVE_DATE" UV_NO_PROGRESS=1 UV_CACHE_DIR=/tmp/uv-cache
+    export UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/opt/uv-tools/bin
+    export npm_config_cache=/tmp/npm-cache
+
+    echo "== uv $UV_VERSION"
+    python3 -m pip install --no-cache-dir --disable-pip-version-check "uv==$UV_VERSION"
+
+    echo "== Node.js $NODE_VERSION (sha256 checked)"
+    cd /tmp
+    curl -fsSLO "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-x64.tar.xz"
+    echo "$NODE_SHA256  node-$NODE_VERSION-linux-x64.tar.xz" | sha256sum -c -
+    mkdir -p /opt/node
+    tar -xJf "node-$NODE_VERSION-linux-x64.tar.xz" -C /opt/node --strip-components=1
+    rm -f "node-$NODE_VERSION-linux-x64.tar.xz"
+    export PATH=/opt/node/bin:$PATH
+    npm install -g --prefix /opt/node --no-fund --no-audit "$NPM_FS" "$NPM_MEM"
+
+    echo "== LOCA-bench at $LOCA_COMMIT"
+    git clone -q "$LOCA_REPO" /opt/loca
+    cd /opt/loca
+    git checkout -q "$LOCA_COMMIT"
+    test "$(git rev-parse HEAD)" = "$LOCA_COMMIT"
+
+    echo "== main environment (README: uv venv --python 3.10; install.sh step 1, same packages)"
+    uv venv -q --python /usr/local/bin/python3.10 /opt/loca/.venv
+    PYM=/opt/loca/.venv/bin/python
+    uv pip install -q --python "$PYM" fire python-dotenv tiktoken uv reportlab cryptography ruff black pandas \
+        numpy pydantic-core openpyxl pillow
+    uv pip install -q --python "$PYM" -e /opt/loca
+
+    echo "== mcp_convert environment (Python $PY_MCP_CONVERT, made here instead of by the first uv run)"
+    uv python install -q "$PY_MCP_CONVERT"
+    uv venv -q --python "$PY_MCP_CONVERT" /opt/loca/mcp_convert/.venv
+    uv pip install -q --python /opt/loca/mcp_convert/.venv/bin/python -e /opt/loca/mcp_convert
+
+    echo "== uv tools (install.sh pre-caches them; LOCA starts them with uvx)"
+    uv tool install -q "$CLI_MCP"
+    uv tool install -q "$PDF_MCP"
+
+    echo "== tiktoken's encoding (LOCA counts tokens with cl100k_base and would download it at first use)"
+    export TIKTOKEN_CACHE_DIR=/opt/tiktoken-cache
+    "$PYM" -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
+
+    chmod 755 /opt/loca-shims/npx /opt/loca-shims/uvx /opt/loca-shims/uv
+
+    echo "== build record (/opt/loca-build-info)"
+    mkdir -p /opt/loca-build-info
+    {
+      echo "loca_commit $LOCA_COMMIT"
+      echo "resolve_date $RESOLVE_DATE"
+      echo "uv $(uv --version)"
+      echo "node $(node --version) npm $(npm --version)"
+      echo "python_main $("$PYM" --version 2>&1)"
+      echo "python_mcp_convert $(/opt/loca/mcp_convert/.venv/bin/python --version 2>&1)"
+      echo "built $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    } > /opt/loca-build-info/versions.txt
+    uv pip freeze --python "$PYM" > /opt/loca-build-info/freeze_main.txt
+    uv pip freeze --python /opt/loca/mcp_convert/.venv/bin/python > /opt/loca-build-info/freeze_mcp_convert.txt
+    npm ls -g --prefix /opt/node --depth=0 > /opt/loca-build-info/npm_global.txt
+    uv tool list > /opt/loca-build-info/uv_tools.txt
+    rm -rf /tmp/uv-cache /tmp/npm-cache /root/.cache /root/.npm
+
+%environment
+    export PATH=/opt/loca-shims:/opt/loca/.venv/bin:/opt/node/bin:/opt/uv-tools/bin:$PATH
+    export VIRTUAL_ENV=/opt/loca/.venv
+    export TIKTOKEN_CACHE_DIR=/opt/tiktoken-cache
+    export UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/opt/uv-tools/bin
+    export LOCA_HOME=/opt/loca
+
+%help
+    LOCA-bench (hkust-nlp/LOCA-bench @ 8b6fac49) with every dependency installed. Versions: /opt/loca-build-info.
+    Run with a writable overlay (some task generators write inside /opt/loca) and HOME set to a writable folder.

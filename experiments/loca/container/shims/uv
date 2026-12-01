@@ -1,0 +1,17 @@
+#!/bin/bash
+# LOCA starts five MCP servers (calendar, google_cloud, google_sheet, snowflake, woocommerce) with
+#   uv --directory <project> run python <server.py> ...
+# A first "uv run" would create uv.lock and a .venv inside the read-only image and resolve packages at run time.
+# The project's environment was built in the image (loca.def), so this runs its python directly, the way "uv run"
+# does once the environment is in sync: same working directory, VIRTUAL_ENV and PATH. Any other uv call is logged
+# and passed on unchanged.
+if [ "${1:-}" = "--directory" ] && [ "${3:-}" = "run" ] && [ "${4:-}" = "python" ] && [ -x "${2:-}/.venv/bin/python" ]; then
+  d=$2
+  shift 4
+  cd "$d" || exit 1
+  export VIRTUAL_ENV="$d/.venv"
+  export PATH="$d/.venv/bin:$PATH"
+  exec "$d/.venv/bin/python" "$@"
+fi
+echo "$(date '+%F %T') uv $*" >> "${HOME:-/tmp}/loca_shim_unexpected.log" 2>/dev/null
+exec /opt/loca/.venv/bin/uv "$@"

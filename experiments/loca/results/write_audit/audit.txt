@@ -1,0 +1,157 @@
+280 distinct tools from 2 archives
+server          tools write  read either control unplaced
+calendar            5     3     2      0       0        0
+canvas             67    24    43      0       0        0
+claim_done          1     0     0      0       1        0
+email              30    15    15      0       0        0
+excel              25    19     6      0       0        0
+filesystem         14     4    10      0       0        0
+google_cloud       39    20    18      1       0        0
+google_sheet       15     9     6      0       0        0
+memory              9     6     3      0       0        0
+pdf_tools           9     1     8      0       0        0
+python_execute      1     0     0      1       0        0
+snowflake           8     3     5      0       0        0
+terminal            2     0     1      1       0        0
+woocommerce        55    23    32      0       0        0
+
+calls in the two probes (thinking off and on): write 105, read 185, either 148, control 17
+most used writes and either-tools: google_cloud_bigquery_run_query 121, email_send_email 24, python_execute_python_execute 24, filesystem_move_file 16, google_cloud_bigquery_load_csv_data 13, filesystem_create_directory 11, filesystem_write_file 7, woocommerce_woo_products_update 6, email_save_draft 4, google_cloud_bigquery_create_dataset 4
+
+== unplaced
+
+== either
+  google_cloud_bigquery_run_query                            calls 121  keys: -                                        SQL: SELECT reads, INSERT/UPDATE/DELETE/CREATE/DROP/MERGE write
+  python_execute_python_execute                              calls  24  keys: -                                        runs Python in the agent workspace (uv run)
+  terminal_run_command                                       calls   3  keys: -                                        shell command, limited to the agent workspace
+
+== write
+  calendar_create_event                                      calls   0  keys: -                                        
+  calendar_delete_event                                      calls   0  keys: eventId                                  
+  calendar_update_event                                      calls   0  keys: eventId                                  
+  canvas_canvas_add_quiz_question                            calls   0  keys: course_id quiz_id question_name          
+  canvas_canvas_create_account_report                        calls   0  keys: account_id                               
+  canvas_canvas_create_assignment                            calls   0  keys: course_id name                           
+  canvas_canvas_create_conversation                          calls   0  keys: -                                        
+  canvas_canvas_create_course                                calls   0  keys: account_id name                          
+  canvas_canvas_create_module                                calls   0  keys: course_id name prerequisite_module_ids   
+  canvas_canvas_create_module_item                           calls   0  keys: course_id module_id content_id           
+  canvas_canvas_create_quiz                                  calls   0  keys: course_id                                
+  canvas_canvas_create_rubric                                calls   0  keys: course_id                                
+  canvas_canvas_create_user                                  calls   0  keys: account_id                               
+  canvas_canvas_delete_quiz                                  calls   0  keys: course_id quiz_id                        
+  canvas_canvas_delete_quiz_question                         calls   0  keys: course_id quiz_id question_id            
+  canvas_canvas_enroll_user                                  calls   0  keys: course_id user_id                        
+  canvas_canvas_mark_module_item_complete                    calls   0  keys: course_id module_id item_id              
+  canvas_canvas_post_to_discussion                           calls   0  keys: course_id topic_id                       
+  canvas_canvas_publish_quiz                                 calls   0  keys: course_id quiz_id                        
+  canvas_canvas_start_quiz_attempt                           calls   0  keys: course_id quiz_id                        creates a quiz attempt
+  canvas_canvas_submit_assignment                            calls   0  keys: course_id assignment_id file_ids         
+  canvas_canvas_submit_grade                                 calls   0  keys: course_id assignment_id user_id          
+  canvas_canvas_update_assignment                            calls   0  keys: course_id assignment_id name             
+  canvas_canvas_update_course                                calls   0  keys: course_id name                           
+  canvas_canvas_update_quiz                                  calls   0  keys: course_id quiz_id                        
+  canvas_canvas_update_quiz_question                         calls   0  keys: course_id quiz_id question_id question_name 
+  canvas_canvas_update_user_profile                          calls   0  keys: name short_name                          
+  email_create_folder                                        calls   1  keys: folder_name                              
+  email_create_user                                          calls   0  keys: name                                     
+  email_delete_draft                                         calls   0  keys: draft_id                                 
+  email_delete_email                                         calls   0  keys: email_id                                 
+  email_delete_emails                                        calls   0  keys: email_ids                                
+  email_delete_folder                                        calls   0  keys: folder_name                              
+  email_forward_email                                        calls   1  keys: email_id                                 
+  email_import_emails                                        calls   0  keys: import_path target_folder                
+  email_mark_emails                                          calls   0  keys: email_ids                                
+  email_move_email                                           calls   1  keys: email_id target_folder                   
+  email_move_emails                                          calls   0  keys: email_ids target_folder                  
+  email_reply_email                                          calls   0  keys: email_id                                 
+  email_save_draft                                           calls   4  keys: -                                        
+  email_send_email                                           calls  24  keys: -                                        
+  email_update_draft                                         calls   0  keys: draft_id                                 
+  excel_apply_formula                                        calls   0  keys: filepath sheet_name                      
+  excel_copy_range                                           calls   0  keys: filepath sheet_name target_sheet         
+  excel_copy_worksheet                                       calls   0  keys: filepath source_sheet target_sheet       
+  excel_create_chart                                         calls   0  keys: filepath sheet_name data_range           
+  excel_create_pivot_table                                   calls   0  keys: filepath sheet_name data_range           
+  excel_create_table                                         calls   0  keys: filepath sheet_name data_range table_name 
+  excel_create_workbook                                      calls   2  keys: filepath                                 
+  excel_create_worksheet                                     calls   0  keys: filepath sheet_name                      
+  excel_delete_range                                         calls   0  keys: filepath sheet_name                      
+  excel_delete_sheet_columns                                 calls   0  keys: filepath sheet_name                      
+  excel_delete_sheet_rows                                    calls   0  keys: filepath sheet_name                      
+  excel_delete_worksheet                                     calls   0  keys: filepath sheet_name                      
+  excel_format_range                                         calls   0  keys: filepath sheet_name                      
+  excel_insert_columns                                       calls   0  keys: filepath sheet_name                      
+  excel_insert_rows                                          calls   0  keys: filepath sheet_name                      
+  excel_merge_cells                                          calls   0  keys: filepath sheet_name                      
+  excel_rename_worksheet                                     calls   0  keys: filepath old_name new_name               
+  excel_unmerge_cells                                        calls   0  keys: filepath sheet_name                      
+  excel_write_data_to_excel                                  calls   0  keys: filepath sheet_name                      
+  filesystem_create_directory                                calls  11  keys: path                                     
+  filesystem_edit_file                                       calls   2  keys: path                                     
+  filesystem_move_file                                       calls  16  keys: -                                        
+  filesystem_write_file                                      calls   7  keys: path                                     
+  google_cloud_bigquery_cancel_job                           calls   0  keys: job_id                                   
+  google_cloud_bigquery_create_dataset                       calls   4  keys: dataset_id                               
+  google_cloud_bigquery_load_csv_data                        calls  13  keys: dataset_id table_id csv_file_path        
+  google_cloud_compute_create_instance                       calls   0  keys: instance_name                            
+  google_cloud_compute_delete_instance                       calls   0  keys: instance_name                            
+  google_cloud_compute_restart_instance                      calls   0  keys: instance_name                            changes the instance state
+  google_cloud_compute_start_instance                        calls   0  keys: instance_name                            changes the instance state
+  google_cloud_compute_stop_instance                         calls   0  keys: instance_name                            changes the instance state
+  google_cloud_logging_create_log_bucket                     calls   0  keys: bucket_id                                
+  google_cloud_logging_create_log_sink                       calls   0  keys: sink_name                                
+  google_cloud_logging_delete_log                            calls   0  keys: log_name                                 
+  google_cloud_logging_delete_log_sink                       calls   0  keys: sink_name                                
+  google_cloud_logging_write_log                             calls   0  keys: log_name                                 
+  google_cloud_storage_copy_object                           calls   0  keys: source_bucket dest_bucket                
+  google_cloud_storage_create_bucket                         calls   1  keys: bucket_name                              
+  google_cloud_storage_delete_object                         calls   0  keys: bucket_name blob_name                    
+  google_cloud_storage_enable_versioning                     calls   0  keys: bucket_name                              changes a bucket setting
+  google_cloud_storage_move_object                           calls   0  keys: source_bucket dest_bucket                
+  google_cloud_storage_set_bucket_lifecycle                  calls   0  keys: bucket_name                              
+  google_cloud_storage_upload_file                           calls   0  keys: bucket_name source_file_path destination_blob_name 
+  google_sheet_add_columns                                   calls   0  keys: spreadsheet_id sheet                     
+  google_sheet_add_rows                                      calls   0  keys: spreadsheet_id sheet                     
+  google_sheet_batch_update_cells                            calls   4  keys: spreadsheet_id sheet                     
+  google_sheet_copy_sheet                                    calls   0  keys: src_sheet dst_sheet                      
+  google_sheet_create_sheet                                  calls   2  keys: spreadsheet_id                           
+  google_sheet_create_spreadsheet                            calls   2  keys: -                                        
+  google_sheet_rename_sheet                                  calls   1  keys: sheet new_name                           
+  google_sheet_share_spreadsheet                             calls   0  keys: spreadsheet_id                           
+  google_sheet_update_cells                                  calls   0  keys: spreadsheet_id sheet range               
+  memory_add_observations                                    calls   1  keys: -                                        
+  memory_create_entities                                     calls   0  keys: -                                        
+  memory_create_relations                                    calls   0  keys: -                                        
+  memory_delete_entities                                     calls   0  keys: -                                        
+  memory_delete_observations                                 calls   0  keys: -                                        
+  memory_delete_relations                                    calls   0  keys: -                                        
+  pdf_tools_merge_pdfs                                       calls   2  keys: pdf_paths output_path                    writes a new PDF file
+  snowflake_append_insight                                   calls   0  keys: -                                        
+  snowflake_create_table                                     calls   0  keys: -                                        DDL
+  snowflake_write_query                                      calls   0  keys: -                                        SQL that changes data
+  woocommerce_woo_coupons_create                             calls   0  keys: -                                        
+  woocommerce_woo_coupons_delete                             calls   0  keys: couponId                                 
+  woocommerce_woo_coupons_update                             calls   0  keys: couponId                                 
+  woocommerce_woo_customers_create                           calls   0  keys: -                                        
+  woocommerce_woo_customers_update                           calls   0  keys: customerId                               
+  woocommerce_woo_orders_batch_update                        calls   0  keys: -                                        
+  woocommerce_woo_orders_create                              calls   0  keys: -                                        
+  woocommerce_woo_orders_delete                              calls   0  keys: orderId                                  
+  woocommerce_woo_orders_notes_create                        calls   0  keys: orderId                                  
+  woocommerce_woo_orders_refunds_create                      calls   0  keys: orderId                                  
+  woocommerce_woo_orders_update                              calls   0  keys: orderId                                  
+  woocommerce_woo_payment_gateways_update                    calls   0  keys: gatewayId                                
+  woocommerce_woo_products_batch_update                      calls   0  keys: -                                        
+  woocommerce_woo_products_categories_create                 calls   0  keys: -                                        
+  woocommerce_woo_products_create                            calls   0  keys: -                                        
+  woocommerce_woo_products_delete                            calls   0  keys: productId                                
+  woocommerce_woo_products_update                            calls   6  keys: productId                                
+  woocommerce_woo_shipping_zone_methods_create               calls   0  keys: zoneId methodId                          
+  woocommerce_woo_shipping_zones_create                      calls   0  keys: name                                     
+  woocommerce_woo_shipping_zones_update                      calls   0  keys: zoneId name                              
+  woocommerce_woo_system_tools_run                           calls   0  keys: toolId                                   runs a store maintenance tool, which can change data
+  woocommerce_woo_tax_rates_create                           calls   0  keys: name                                     
+  woocommerce_woo_webhooks_create                            calls   0  keys: name                                     
+
+wrote results/write_audit/tools.csv

@@ -1,0 +1,38 @@
+# The behaviour probe: the smoke job on all 15 LOCA task types instead of 2 (LOCA_PROBE_TASKS in ../common/loca.env),
+# 5 at a time, with a 3600 s limit for the LOCA run. It measures steps, accuracy and how episodes end per task type,
+# and saves the tools offered (the input of ../analysis/loca_write_audit.py).
+#   condor_submit probe.sub
+# About 20 min to 1.3 h once it starts. Returns probe_report.txt, loca_probe_out.tgz, probe_checkpoints.txt and
+# vllm.log.
+include : site.sub.inc
+include : loca.sub.inc
+
+# vanilla, not container: the job runs two different containers
+universe   = vanilla
+executable = ../harness/smoke_loca.sh
+environment = "LOCA_RUN=probe LOCA_WORKERS=5 LOCA_SMOKE_SECONDS=3600"
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = ../common, ../model/qwen3_32b_manifest.tsv, ../harness/serve_vllm.sh, ../harness/run_loca.sh, ../harness/loca_proxy.py, ../harness/make_config.py, ../harness/check_smoke.py, $(VLLM_SIF_URL), $(LOCA_SIF_URL), $(MODEL_TAR_URL)
+transfer_output_files   = smoke_report.txt, checkpoints.txt, loca_smoke_out.tgz, vllm.log
+transfer_output_remaps  = "smoke_report.txt = probe_report.txt; checkpoints.txt = probe_checkpoints.txt; loca_smoke_out.tgz = loca_probe_out.tgz"
+
+log    = probe.log
+output = probe.out
+error  = probe.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+# Disk: 65.5 GB model tar + 65.5 GB unpacked (the tar is deleted after) + ~10 GB vLLM .sif + LOCA .sif + 4 GB overlay
+request_disk        = 180GB
+
+queue 1

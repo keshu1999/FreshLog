@@ -1,0 +1,36 @@
+# The LOCA smoke test: vLLM + Qwen3-32B and LOCA-bench in one H200 job, 2 tasks. Run it after the LOCA container
+# is built (build_loca.sub) and in the folder loca.sub.inc names.
+#   condor_submit smoke.sub
+# About 1-2 h once it starts: ~15 min copying the model, ~5 min starting vLLM, then the two LOCA tasks (limit 90 min).
+# Returns smoke_report.txt, loca_smoke_out.tgz, vllm.log and smoke_checkpoints.txt.
+include : site.sub.inc
+include : loca.sub.inc
+
+# vanilla, not container: the job runs two different containers
+universe   = vanilla
+executable = ../harness/smoke_loca.sh
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = ../common, ../model/qwen3_32b_manifest.tsv, ../harness/serve_vllm.sh, ../harness/run_loca.sh, ../harness/loca_proxy.py, ../harness/make_config.py, ../harness/check_smoke.py, $(VLLM_SIF_URL), $(LOCA_SIF_URL), $(MODEL_TAR_URL)
+transfer_output_files   = smoke_report.txt, checkpoints.txt, loca_smoke_out.tgz, vllm.log
+transfer_output_remaps  = "checkpoints.txt = smoke_checkpoints.txt"
+
+log    = smoke.log
+output = smoke.out
+error  = smoke.err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
+# CHTC GPU guide recommends this for jobs under 4-6 h: the job may also use idle research-group GPUs.
+# If one of those is reclaimed, the job restarts from scratch, which is harmless for this job.
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 8
+request_memory      = 96GB
+# Disk: 65.5 GB model tar + 65.5 GB unpacked (the tar is deleted after) + ~10 GB vLLM .sif + LOCA .sif + 4 GB overlay
+request_disk        = 180GB
+
+queue 1

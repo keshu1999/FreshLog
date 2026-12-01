@@ -1,0 +1,20 @@
+# Never in git: containers, model tars, overlays, secrets
+*.sif
+*.tar
+*.img
+.env
+*.key
+
+# Per-account HTCondor settings, and job outputs that land next to the submit files
+experiments/loca/htcondor/site.sub.inc
+experiments/loca/htcondor/*.log
+experiments/loca/htcondor/*.out
+experiments/loca/htcondor/*.err
+experiments/loca/htcondor/*_report.txt
+experiments/loca/htcondor/*_checkpoints.txt
+experiments/loca/htcondor/*.tgz
+
+# Local clutter
+__pycache__/
+.venv/
+.DS_Store

@@ -1,0 +1,20 @@
+#!/bin/bash
+# FreshLog relay launcher. run_relay.sh puts this folder first on PATH for each `loca run`, and LOCA's
+# services inherit PATH. LOCA starts its mcp_convert services (woocommerce, email, google_cloud, ...) with
+#   uv --directory <mcp_convert> run python <.../mcps/<service>/server.py>
+# This runs that same command under ../relay.py, through the image's own launcher (/opt/loca-shims/uv, ../../container/shims/uv).
+# relay.py runs the command unchanged when the service is not relayed or $HOME/freshlog_relay.json is missing.
+# Every other uv call (for example python_execute's "uv run --directory <workspace> <script>") goes straight on.
+REAL=${FRESHLOG_REAL_UV:-/opt/loca-shims/uv}      # the variable is set only by test_relay.py
+HERE=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "--directory" ] && [ "${3:-}" = "run" ] && [ "${4:-}" = "python" ]; then
+  case "${5:-}" in
+    *mcps/*/server.py)
+      svc=${5%/server.py}
+      svc=${svc##*/}
+      PY=/usr/local/bin/python3.10
+      [ -x "$PY" ] || PY=$(command -v python3)
+      exec "$PY" -I "$HERE/../relay.py" --service "$svc" -- "$REAL" "$@" ;;
+  esac
+fi
+exec "$REAL" "$@"

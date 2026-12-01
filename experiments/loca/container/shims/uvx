@@ -1,0 +1,10 @@
+#!/bin/bash
+# LOCA starts the terminal and pdf_tools MCP servers with "uvx cli-mcp-server" / "uvx pdf-tools-mcp ...", which would
+# resolve the newest version at run time. This runs the tool installed in the image instead (versions pinned in
+# loca.def). Any other uvx call is logged and passed on unchanged.
+case "${1:-}" in
+  cli-mcp-server) shift; exec /opt/uv-tools/bin/cli-mcp-server "$@" ;;
+  pdf-tools-mcp) shift; exec /opt/uv-tools/bin/pdf-tools-mcp "$@" ;;
+esac
+echo "$(date '+%F %T') uvx $*" >> "${HOME:-/tmp}/loca_shim_unexpected.log" 2>/dev/null
+exec /opt/loca/.venv/bin/uvx "$@"
