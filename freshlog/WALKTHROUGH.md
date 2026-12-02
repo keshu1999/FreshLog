@@ -94,7 +94,7 @@ In short, stale actions are common for Gemini 2.5 Flash and Qwen3-32B even with 
 
 ## 5. How to check things yourself
 
-All commands run from `~/projects/ngds/measurement/`.
+All commands run from the `freshlog/` folder of this repository.
 
 **Steps are numbered from 0.** Step 21 in this document is `trajectory[21]` in the raw `.traj` file.
 
