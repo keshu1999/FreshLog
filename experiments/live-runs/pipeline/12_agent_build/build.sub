@@ -1,0 +1,22 @@
+# Step 12. INTERACTIVE build job that makes the agent container (SWE-agent fork + SWE-ReX + SWE-bench harness)
+# and moves it into /staging. CHTC: "we require that you build containers while in an interactive build job."
+#   cd pipeline/12_agent_build
+#   condor_submit -i build.sub        (the job's prompt appears after about a minute)
+#   bash build_agent.sh               (run this AT THE JOB'S PROMPT, not on the access point; 15-40 min)
+#   exit                              (ends the job; build_agent_report.txt comes back to this folder)
+include : ../site.sub.inc
+
+universe   = vanilla
+executable = /usr/bin/hostname
+transfer_input_files = build_agent.sh, agent.def, ../common, ../site.sub.inc
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+
+log = build_agent.log
+
++IsBuildJob    = true
+request_cpus   = 8
+request_memory = 16GB
+request_disk   = 60GB
+
+queue

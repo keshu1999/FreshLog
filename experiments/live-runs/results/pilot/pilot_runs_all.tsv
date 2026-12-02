@@ -1,0 +1,31 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+astropy__astropy-8707	baseline	submitted	31	31	116376	161293	2898	138	3384	False	False	False	False	31	{"200": 31}	15	0	1	0	{"conflict": 1, "not_stale": 4, "run": 10}	{"reread": 5, "run": 10}
+astropy__astropy-8707	reread	submitted	8	8	6712	21121	479	27	0			False	False	8	{"200": 8}	1	0	0	0	{"run": 1}	{"run": 1}
+astropy__astropy-8707	v2	submitted	29	29	119138	134632	2478	123	4830	False	False	False	False	29	{"200": 29}	6	2	0	0	{"not_stale": 2, "run": 4}	{"reread": 2, "run": 4}
+django__django-13821	baseline	submitted	43	43	377381	205106	4964	311	4443	False	False	True	True	43	{"200": 43}	11	0	0	0	{"run": 11}	{"run": 11}
+django__django-13821	reread	submitted	25	25	266513	186814	1858	153	1102	True	True	True	True	25	{"200": 25}	4	1	0	0	{"not_stale": 1, "run": 3}	{"reread": 1, "run": 3}
+django__django-13821	v2	submitted	49	49	333799	178362	4096	286	3343	True	True	True	True	49	{"200": 49}	6	0	0	0	{"run": 6}	{"run": 6}
+django__django-15561	baseline	submitted	16	16	39400	42738	794	52	1334	False	False	True	True	16	{"200": 16}	1	0	0	0	{"run": 1}	{"run": 1}
+django__django-15561	reread	submitted	135	135	793768	904800	9457	477	3105	False	False	True	True	135	{"200": 135}	9	5	0	0	{"not_stale": 5, "run": 4}	{"reread": 5, "run": 4}
+django__django-15561	v2	submitted	30	30	141653	68757	1225	108	650	False	False	True	True	30	{"200": 30}	1	0	0	0	{"run": 1}	{"run": 1}
+django__django-16082	baseline	submitted	21	21	74835	61865	2127	96	1064	False	False	True	True	21	{"200": 21}	2	0	0	0	{"run": 2}	{"run": 2}
+django__django-16082	reread	submitted	153	153	769250	1359342	14153	644	6211	False	False	True	True	153	{"200": 153}	30	11	2	1	{"already_applied": 1, "conflict": 1, "not_stale": 9, "run": 19}	{"reread": 11, "run": 19}
+django__django-16082	v2	submitted	54	54	296013	282162	6428	314	2625	False	False	True	True	54	{"200": 54}	17	5	1	0	{"conflict": 1, "not_stale": 4, "run": 12}	{"reread": 5, "run": 12}
+django__django-17029	baseline	submitted	10	10	8981	37441	351	31	591	True	True	True	True	10	{"200": 10}	1	0	0	0	{"run": 1}	{"run": 1}
+django__django-17029	reread	submitted	10	10	8994	37474	351	28	591	True	True	True	True	10	{"200": 10}	1	0	0	0	{"run": 1}	{"run": 1}
+django__django-17029	v2	submitted	10	10	8993	37455	351	27	591	True	True	True	True	10	{"200": 10}	1	0	0	0	{"run": 1}	{"run": 1}
+matplotlib__matplotlib-22865	baseline	submitted	124	124	643039	723378	4818	450	67523	False	False	True	True	124	{"200": 124}	8	0	0	0	{"not_stale": 6, "run": 2}	{"reread": 6, "run": 2}
+matplotlib__matplotlib-22865	reread	submitted	24	24	101480	76944	1213	72	854	False	False	True	True	24	{"200": 24}	5	4	0	0	{"not_stale": 4, "run": 1}	{"reread": 4, "run": 1}
+matplotlib__matplotlib-22865	v2	submitted	27	27	126104	96717	1473	89	2127	False	False	True	True	27	{"200": 27}	7	5	0	0	{"not_stale": 5, "run": 2}	{"reread": 5, "run": 2}
+sympy__sympy-13372	baseline	submitted	54	54	425104	279627	3959	316	1835	True	True	True	True	54	{"200": 54}	14	0	0	0	{"not_stale": 3, "run": 11}	{"reread": 3, "run": 11}
+sympy__sympy-13372	reread	submitted	40	40	254493	163179	1287	134	478	False	False	True	True	40	{"200": 40}	5	1	0	0	{"not_stale": 1, "run": 4}	{"reread": 1, "run": 4}
+sympy__sympy-13372	v2	exit_format	25	24	70691	119116	1264	121	0			True	True	24	{"200": 24}	4	1	0	0	{"not_stale": 1, "run": 3}	{"reread": 1, "run": 3}
+sympy__sympy-16597	baseline	submitted	87	87	628310	428867	6434	433	2274	False	False	True	True	87	{"200": 87}	20	0	0	0	{"not_stale": 9, "run": 11}	{"reread": 9, "run": 11}
+sympy__sympy-16597	reread	submitted	25	25	83890	57283	2165	148	717	False	False	True	True	25	{"200": 25}	0	0	0	0	{}	{}
+sympy__sympy-16597	v2	submitted	43	43	288816	151455	4131	251	2495	False	False	True	True	43	{"200": 43}	5	2	1	0	{"already_applied": 1, "not_stale": 1, "run": 3}	{"reread": 2, "run": 3}
+sympy__sympy-24066	baseline	submitted (exit_format)	16	15	15723	67500	1968	76	713	False	False	True	True	15	{"200": 15}	4	0	0	0	{"not_stale": 1, "run": 3}	{"reread": 1, "run": 3}
+sympy__sympy-24066	reread	submitted	34	34	152538	180479	5151	192	2616	False	False	True	True	34	{"200": 34}	12	1	0	0	{"not_stale": 1, "run": 11}	{"reread": 1, "run": 11}
+sympy__sympy-24066	v2	submitted	28	28	83568	111185	2206	93	1707	False	False	True	True	28	{"200": 28}	3	1	0	0	{"not_stale": 1, "run": 2}	{"reread": 1, "run": 2}
+sphinx-doc__sphinx-11510	baseline	submitted	86	86	1193657	832237	8153	872	1917	False	False	True	True	86	{"200": 86}	47	0	1	0	{"already_applied": 1, "duplicate": 1, "not_stale": 2, "run": 43}	{"reread": 3, "run": 44}
+sphinx-doc__sphinx-11510	v2	submitted	64	64	1331991	568305	4195	605	3438	False	False	True	True	64	{"200": 64}	16	4	0	0	{"duplicate": 1, "not_stale": 3, "run": 12}	{"reread": 3, "run": 13}
+sphinx-doc__sphinx-11510	reread	submitted	108	108	2388208	1211287	13096	1038	99185	False	False	True	True	108	{"200": 108}	32	1	0	0	{"not_stale": 1, "run": 31}	{"reread": 1, "run": 31}

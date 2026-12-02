@@ -1,0 +1,4 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+sympy__sympy-24066	baseline	submitted (exit_format)	16	15	15723	67500	1968	76	713	False	False	True	True	15	{"200": 15}	4	0	0	0	{"not_stale": 1, "run": 3}	{"reread": 1, "run": 3}
+sympy__sympy-24066	reread	submitted	34	34	152538	180479	5151	192	2616	False	False	True	True	34	{"200": 34}	12	1	0	0	{"not_stale": 1, "run": 11}	{"reread": 1, "run": 11}
+sympy__sympy-24066	v2	submitted	28	28	83568	111185	2206	93	1707	False	False	True	True	28	{"200": 28}	3	1	0	0	{"not_stale": 1, "run": 2}	{"reread": 1, "run": 2}

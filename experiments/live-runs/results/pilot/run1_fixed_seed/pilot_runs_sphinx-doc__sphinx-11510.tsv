@@ -1,0 +1,4 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+sphinx-doc__sphinx-11510	baseline	submitted (exit_cost)	251	251	2356961	23307341	17937	1896	1892	False	False	True	True	251	{"200": 251}	212	0	0	0	{"not_stale": 1, "run": 211}	{"reread": 1, "run": 211}
+sphinx-doc__sphinx-11510	reread	submitted	24	24	414539	162050	1927	241	1803	False	False	True	True	24	{"200": 24}	4	0	0	0	{"run": 4}	{"run": 4}
+sphinx-doc__sphinx-11510	v2	submitted (exit_context)	203	202	1123080	5446343	14390	1510	5268	False	False	True	True	202	{"200": 202}	175	161	0	0	{"duplicate": 1, "not_stale": 160, "run": 14}	{"reread": 160, "run": 15}

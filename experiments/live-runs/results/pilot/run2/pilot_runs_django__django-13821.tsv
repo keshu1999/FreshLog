@@ -1,0 +1,4 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+django__django-13821	baseline	submitted	43	43	377381	205106	4964	311	4443	False	False	True	True	43	{"200": 43}	11	0	0	0	{"run": 11}	{"run": 11}
+django__django-13821	reread	submitted	25	25	266513	186814	1858	153	1102	True	True	True	True	25	{"200": 25}	4	1	0	0	{"not_stale": 1, "run": 3}	{"reread": 1, "run": 3}
+django__django-13821	v2	submitted	49	49	333799	178362	4096	286	3343	True	True	True	True	49	{"200": 49}	6	0	0	0	{"run": 6}	{"run": 6}

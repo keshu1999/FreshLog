@@ -29,6 +29,23 @@ experiments/decision-points/out/
 # The FreshLog code snapshot is a tar the v1 build job reads, so it is kept despite *.tar above
 !experiments/decision-points/pipeline/05_poc/freshlog-measurement-33dd8b3.tar
 
+# Live runs: per-account settings, job outputs and local outputs
+experiments/live-runs/pipeline/site.sub.inc
+experiments/live-runs/pipeline/agent.sub.inc
+experiments/live-runs/pipeline/accounts/*/
+experiments/live-runs/pipeline/*/logs/*
+!experiments/live-runs/pipeline/*/logs/.gitkeep
+experiments/live-runs/pipeline/*/results/*
+!experiments/live-runs/pipeline/*/results/.gitkeep
+experiments/live-runs/pipeline/*/*_report.txt
+experiments/live-runs/pipeline/*/*.log
+experiments/live-runs/pipeline/*/*.out
+experiments/live-runs/pipeline/*/*.err
+experiments/live-runs/pipeline/*/*.tgz
+experiments/live-runs/out/
+# The FreshLog code the live jobs unpack is a tar, so it is kept despite *.tar above
+!experiments/live-runs/pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar
+
 # Local clutter
 __pycache__/
 .venv/

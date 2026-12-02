@@ -1,0 +1,10 @@
+sympy__sympy-13372, docker://swebench/sweb.eval.x86_64.sympy_1776_sympy-13372@sha256:b9c5623f75f328c391ac99e020eb007893d3db3a3fd106556410320bd20188e2
+django__django-15561, docker://swebench/sweb.eval.x86_64.django_1776_django-15561@sha256:083e3b68013c75a6ff3a54514e3f4c17fb5afa36c98d981118a5a229a78ae6e7
+sphinx-doc__sphinx-11510, docker://swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-11510@sha256:5d57fd570ead4b34d2e79d424dde87b83f9c8ffeea73215951c925cf27be83ab
+sympy__sympy-16597, docker://swebench/sweb.eval.x86_64.sympy_1776_sympy-16597@sha256:24f6229ed6bde0125fefb9fc83653c1357a73550d0671cbcaf896aced5a269a7
+django__django-16082, docker://swebench/sweb.eval.x86_64.django_1776_django-16082@sha256:d8b6918521e7306b8dc94f1d64b28ea937e0806811b8f22a6941ad00cd30841c
+astropy__astropy-8707, docker://swebench/sweb.eval.x86_64.astropy_1776_astropy-8707@sha256:3224cba0a8d5dfbb4eb407746535f51195b30f409324fd18248471407ebd04e6
+django__django-13821, docker://swebench/sweb.eval.x86_64.django_1776_django-13821@sha256:98e4be1de6f8b7c8da854cf55a40a70c7a1643af620e0162d05df76055c3add0
+sympy__sympy-24066, docker://swebench/sweb.eval.x86_64.sympy_1776_sympy-24066@sha256:5a180bde6870769fb6bad950601d9e574d1207eb709a05432d24cdc87e28ffe7
+matplotlib__matplotlib-22865, docker://swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-22865@sha256:44594c7bfc06f524cc71f83083c9bd0f409f1b9def159107aa6acd6fb1d11d0e
+django__django-17029, docker://swebench/sweb.eval.x86_64.django_1776_django-17029@sha256:0c54d78ef828ffdfa3239569a971e9fd20d5f7b3308dbea4153e40a37b8fa3c3

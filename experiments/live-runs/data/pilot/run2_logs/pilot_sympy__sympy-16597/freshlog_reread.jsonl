@@ -1,0 +1,8 @@
+{"event": "start", "system": "reread", "v2_path": "/var/lib/condor/execute/slot1/dir_3471563/scratch/fm/poc/freshlog/v2.py", "v2_sha256": "5d49f8e1d9452e9014d109909fbab9ebe762dcc5faf5cfcfc13fd472caa5829b", "freshlog_commit": "8bd65c1", "instance": "sympy__sympy-16597", "t": 1795776518.351}
+{"event": "version", "step": 5, "file": "/testbed/sympy/core/tests/test_assumptions.py", "hash": "273f9bb2509cdd953f8ab4c47e3caf84944534e5c841752209b5dc4514464e33", "source": "initial", "n": 1, "t": 1795776543.948}
+{"event": "version", "step": 8, "file": "/testbed/sympy/core/basic.py", "hash": "1cb01a15b432d101d285dc3b95c2201f2561feb4671a46a9cdfb6284cc99d862", "source": "initial", "n": 1, "t": 1795776561.915}
+{"event": "version", "step": 12, "file": "/testbed/sympy/core/symbol.py", "hash": "5df9280fa909f6071bfbc8126205c5065f1f5b2bd6df5ace5c811b3a77d8c898", "source": "initial", "n": 1, "t": 1795776582.057}
+{"event": "version", "step": 17, "file": "/testbed/sympy/core/assumptions.py", "hash": "a3197fc31fa2be05994b7a6dec9d561566b67654ca986482baff6014817899a7", "source": "initial", "n": 1, "t": 1795776615.119}
+{"event": "version", "step": 18, "file": "/testbed/sympy/core/assumptions.py", "hash": "4772abb408838fb5148c29efcd89989010eca74f820768bcd6a6e7c41aca3d02", "source": "edit_tool", "n": 2, "t": 1795776624.84}
+{"event": "version", "step": 20, "file": "/testbed/test_symbol.jl", "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "source": "edit_tool", "n": 1, "t": 1795776639.898}
+{"event": "version", "step": 21, "file": "/testbed/test_symbol.jl", "hash": "206bb8d5f3632163ebae82ca0bfe7c1f703c419aae2ee5daf2cc4617c8490fba", "source": "edit_tool", "n": 2, "t": 1795776648.566}

@@ -1,0 +1,12 @@
+# A6 pilot draw: random.Random(0).sample(sorted ids, 10) from 500 Verified instances
+# parquet sha256 a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd
+sympy__sympy-13372
+django__django-15561
+sphinx-doc__sphinx-11510
+sympy__sympy-16597
+django__django-16082
+astropy__astropy-8707
+django__django-13821
+sympy__sympy-24066
+matplotlib__matplotlib-22865
+django__django-17029

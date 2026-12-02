@@ -1,0 +1,4 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+astropy__astropy-8707	baseline	submitted	31	31	116376	161293	2898	138	3384	False	False	False	False	31	{"200": 31}	15	0	1	0	{"conflict": 1, "not_stale": 4, "run": 10}	{"reread": 5, "run": 10}
+astropy__astropy-8707	reread	submitted	8	8	6712	21121	479	27	0			False	False	8	{"200": 8}	1	0	0	0	{"run": 1}	{"run": 1}
+astropy__astropy-8707	v2	submitted	29	29	119138	134632	2478	123	4830	False	False	False	False	29	{"200": 29}	6	2	0	0	{"not_stale": 2, "run": 4}	{"reread": 2, "run": 4}

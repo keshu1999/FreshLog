@@ -1,0 +1,2 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+sphinx-doc__sphinx-11510	reread	submitted	108	108	2388208	1211287	13096	1038	99185	False	False	True	True	108	{"200": 108}	32	1	0	0	{"not_stale": 1, "run": 31}	{"reread": 1, "run": 31}

@@ -1,0 +1,78 @@
+Bootstrap: docker
+From: {{ AGENT_BASE_IMAGE }}
+
+# The agent container for live SWE-agent runs (G0.3 onward). Built by build_agent.sh inside an interactive build job:
+#   apptainer build --build-arg ... agent.sif agent.def
+# It holds four things, each pinned in ../common/agent.env:
+#   /opt/sweagent            JetBrains' SWE-agent fork at FORK_COMMIT (editable install, so its tools/ and config/ stay put)
+#   /opt/agentenv            Python 3.11 venv: the fork + swe-rex==SWEREX_VERSION (the client side)
+#   /opt/evalenv             Python venv: swebench==SWEBENCH_VERSION (eval script, log parser, report; no Docker used)
+#   /opt/data                SWE-bench Verified test split at SWEB_VERIFIED_REV (one parquet file)
+#   /opt/standalone/python3.11
+#                            Python STANDALONE_PY_VERSION compiled exactly as SWE-ReX's DockerDeployment does it
+#                            (prefix /root/python3.11, --enable-shared, rpath /root/python3.11/lib) + swe-rex, the
+#                            server side. Jobs copy it out and bind it to /root/python3.11 inside the task image.
+# python:3.11-bookworm (not -slim) already has git, wget, gcc, make and the -dev headers, so no apt-get is needed.
+
+%post
+    set -eu
+    export PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+    mkdir -p /opt/build-info /opt/data
+
+    echo "== 1. SWE-agent fork"
+    git clone -q {{ FORK_URL }} /opt/sweagent
+    cd /opt/sweagent && git checkout -q {{ FORK_COMMIT }}
+    git -C /opt/sweagent rev-parse HEAD > /opt/build-info/fork_commit.txt
+    # sweagent/__init__.py asserts REPO_ROOT/trajectories exists, but .gitignore keeps it out of a clone.
+    # Jobs point SWE_AGENT_TRAJECTORY_DIR at their own writable folder; this one only satisfies the import check.
+    mkdir -p /opt/sweagent/trajectories
+    python3 -m venv /opt/agentenv
+    /opt/agentenv/bin/pip install -q --upgrade "pip<25"
+    # transformers: sweagent/agent/models.py imports it (AutoTokenizer, only used with a custom tokenizer, which the
+    # recorded config does not set), but the fork's pyproject does not declare it. Same version as the vLLM image;
+    # no torch needed for the import.
+    /opt/agentenv/bin/pip install -q -e /opt/sweagent "swe-rex=={{ SWEREX_VERSION }}" "transformers==4.51.3"
+    /opt/agentenv/bin/pip freeze > /opt/build-info/agent_freeze.txt
+
+    echo "== 2. SWE-bench harness (evaluation only)"
+    python3 -m venv /opt/evalenv
+    /opt/evalenv/bin/pip install -q --upgrade "pip<25"
+    /opt/evalenv/bin/pip install -q "swebench=={{ SWEBENCH_VERSION }}" pyarrow
+    /opt/evalenv/bin/pip freeze > /opt/build-info/eval_freeze.txt
+
+    echo "== 3. SWE-bench Verified, pinned revision"
+    wget -q -O /opt/data/swebench_verified.parquet \
+        "https://huggingface.co/datasets/{{ SWEB_VERIFIED_REPO }}/resolve/{{ SWEB_VERIFIED_REV }}/data/test-00000-of-00001.parquet"
+    sha256sum /opt/data/swebench_verified.parquet > /opt/build-info/data_sha256.txt
+
+    echo "== 4. standalone Python for the SWE-ReX server (SWE-ReX 1.x DockerDeployment recipe)"
+    cd /tmp
+    wget -q "https://www.python.org/ftp/python/{{ STANDALONE_PY_VERSION }}/Python-{{ STANDALONE_PY_VERSION }}.tgz"
+    tar xzf "Python-{{ STANDALONE_PY_VERSION }}.tgz"
+    cd "Python-{{ STANDALONE_PY_VERSION }}"
+    ./configure --prefix=/root/python3.11 --enable-shared LDFLAGS='-Wl,-rpath=/root/python3.11/lib' > /opt/build-info/python_configure.log 2>&1 || { tail -40 /opt/build-info/python_configure.log; exit 1; }
+    make -j"$(nproc)" > /opt/build-info/python_make.log 2>&1 || { tail -40 /opt/build-info/python_make.log; exit 1; }
+    make install > /opt/build-info/python_install.log 2>&1 || { tail -40 /opt/build-info/python_install.log; exit 1; }
+    /root/python3.11/bin/pip3 install -q "swe-rex=={{ SWEREX_VERSION }}"
+    /root/python3.11/bin/pip3 freeze > /opt/build-info/server_freeze.txt
+    # Move it where a normal user can read it. Its scripts keep their /root/python3.11 shebangs, which is where jobs
+    # bind it, so they run unchanged there.
+    mkdir -p /opt/standalone
+    mv /root/python3.11 /opt/standalone/python3.11
+    chmod -R a+rX /opt/standalone /opt/sweagent /opt/agentenv /opt/evalenv /opt/data /opt/build-info
+    cd / && rm -rf /tmp/Python-*
+
+    {
+      echo "fork_commit={{ FORK_COMMIT }}"
+      echo "swerex={{ SWEREX_VERSION }}"
+      echo "swebench={{ SWEBENCH_VERSION }}"
+      echo "sweb_verified_rev={{ SWEB_VERIFIED_REV }}"
+      echo "standalone_python={{ STANDALONE_PY_VERSION }}"
+      echo "built=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    } > /opt/build-info/versions.txt
+
+%environment
+    export PATH=/opt/agentenv/bin:$PATH
+
+%labels
+    Purpose FreshLog live SWE-agent runs (agent + eval + SWE-ReX server python)

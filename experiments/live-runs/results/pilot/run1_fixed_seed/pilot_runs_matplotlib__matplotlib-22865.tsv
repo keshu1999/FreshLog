@@ -1,0 +1,4 @@
+instance	system	exit_status	steps	api_calls	tok_raw_in	tok_cached_in	tok_out	wall_s	patch_chars	resolved	adjusted	in_resolve_rate	gold_resolved	proxy_requests	proxy_statuses	edits	acted	stale_attempts	stale_repeats	v2_kinds	reread_kinds
+matplotlib__matplotlib-22865	baseline	submitted	25	25	110973	59030	715	64	1398	False	False	True	True	25	{"200": 25}	2	0	0	0	{"not_stale": 1, "run": 1}	{"reread": 1, "run": 1}
+matplotlib__matplotlib-22865	reread	submitted (exit_cost)	251	251	1846	466056	7704	288	117	False	False	True	True	251	{"200": 251}	249	249	0	0	{"not_stale": 249}	{"reread": 249}
+matplotlib__matplotlib-22865	v2	submitted (exit_cost)	251	251	1850	467052	7518	283	117	False	False	True	True	251	{"200": 251}	249	249	0	0	{"not_stale": 249}	{"reread": 249}

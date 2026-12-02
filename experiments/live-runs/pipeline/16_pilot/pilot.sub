@@ -1,0 +1,39 @@
+# Step 16 (A6 pilot, GPU). One job per task: Baseline, R and v2 at once against one vLLM (Qwen3-32B, Phase B), then
+# SWE-bench grading. The task list is the seed-0 draw (results/pilot/pilot_tasks.txt), images tag v1 by digest.
+#   cd pipeline/16_pilot
+#   condor_submit pilot.sub                          (QFILE defaults to pilot_queue_1.txt: the first task only)
+#   condor_submit pilot.sub QFILE=pilot_queue.txt    (all 10 tasks)
+# Switches (pass the same way): PILOT_TOPK=model|off (default model: top_k 20 from the model's generation config);
+# PILOT_SYSTEMS=baseline,reread,v2 (a subset reruns only those systems).
+# About 30-120 min per job once it starts. Returns pilot_<IID>_report.txt, pilot_runs_<IID>.tsv, pilot_<IID>_out.tgz,
+# vllm_<IID>.log.
+# Per-account paths (staging, agent .sif): ../accounts/<the submitting NetID>/. Same job for every account.
+include : ../accounts/$ENV(USER)/site.sub.inc
+include : ../accounts/$ENV(USER)/agent.sub.inc
+
+universe    = vanilla
+executable  = pilot.sh
+arguments   = $(iid) $(image)
+environment = "PILOT_TOPK=$(PILOT_TOPK:model) PILOT_SYSTEMS=$(PILOT_SYSTEMS:baseline,reread,v2)"
+
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = pilot_tools.py, ../15_systems/freshlog_hook.py, ../15_systems/freshlog_run.py, ../15_systems/freshlog-measurement-8bd65c1-freshlog.tar, ../13_g03/g03_tools.py, ../13_g03/g03_proxy.py, ../13_g03/serve_vllm.sh, ../02_model/qwen3_32b_manifest.tsv, ../common, $(AGENT_SIF_URL), $(VLLM_SIF_URL), $(MODEL_TAR_URL)
+transfer_output_files   = pilot_$(iid)_report.txt, pilot_runs_$(iid).tsv, pilot_$(iid)_out.tgz, vllm_$(iid).log
+transfer_output_remaps  = "pilot_$(iid)_report.txt = results/pilot_$(iid)_report.txt; pilot_runs_$(iid).tsv = results/pilot_runs_$(iid).tsv; pilot_$(iid)_out.tgz = results/pilot_$(iid)_out.tgz; vllm_$(iid).log = results/vllm_$(iid).log"
+
+log    = logs/pilot_$(iid).log
+output = logs/pilot_$(iid).out
+error  = logs/pilot_$(iid).err
+
+requirements        = (Target.HasCHTCStaging == true) && (Target.Arch == "X86_64")
++WantGPULab         = true
++GPUJobLength       = "short"
++is_resumable       = true
+request_gpus        = 1
+gpus_minimum_memory = $(GPU_MIN_MEMORY)
+request_cpus        = 12
+request_memory      = 128GB
+request_disk        = 220GB
+
+queue iid, image from $(QFILE:pilot_queue_1.txt)

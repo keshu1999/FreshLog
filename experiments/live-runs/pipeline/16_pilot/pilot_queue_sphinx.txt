@@ -1,0 +1,1 @@
+sphinx-doc__sphinx-11510, docker://swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-11510@sha256:5d57fd570ead4b34d2e79d424dde87b83f9c8ffeea73215951c925cf27be83ab
