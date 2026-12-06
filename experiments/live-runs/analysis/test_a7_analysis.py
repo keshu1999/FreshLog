@@ -1,6 +1,6 @@
 """Local checks of a7_analysis.py, run before any A7 result exists (plan, section 7).
 
-    python3 test_a7_analysis.py            (FRESHLOG_V2 may point to another v2.py, default the repository's freshlog/)
+    python3 test_a7_analysis.py            (FRESHLOG_V2 may point to another v2.py, default the repository's freshlog/poc/freshlog/v2_as_run.py)
 
 1. The pilot's 30 committed rows (results/pilot): the totals must equal those in
    PILOT_TABLES.md, and the combined table must give the same per-run values as the per-job tables in run2/.
@@ -39,7 +39,7 @@ import a7_analysis as A  # noqa: E402
 PILOT = os.path.join(LIVE, "results", "pilot")
 SYSTEMS_DIR = os.path.join(LIVE, "pipeline", "15_systems")
 PILOT_TOOLS = os.path.join(LIVE, "pipeline", "16_pilot")
-V2 = os.environ.get("FRESHLOG_V2") or os.path.join(ROOT, "freshlog", "poc", "freshlog", "v2.py")
+V2 = os.environ.get("FRESHLOG_V2") or os.path.join(ROOT, "freshlog", "poc", "freshlog", "v2_as_run.py")
 
 
 def call(*argv):
@@ -182,7 +182,7 @@ def hook_log(system, iid, log_path):
 
 
 def v2_code_sha256(path):
-    """sha256 of v2.py's syntax tree without docstrings: the same for the A7 jobs' copy and this repository's."""
+    """sha256 of v2.py's syntax tree without docstrings: the same for the A7 jobs' copy and this repository's v2_as_run.py."""
     tree = ast.parse(open(path, encoding="utf-8").read())
     for node in ast.walk(tree):
         body = getattr(node, "body", None)
@@ -192,8 +192,9 @@ def v2_code_sha256(path):
     return hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
 
 
-# The A7 jobs ran v2.py with sha256 A.V2_SHA256. This repository's v2.py differs from it only in docstrings and
+# The A7 jobs ran v2.py with sha256 A.V2_SHA256. This repository's v2_as_run.py differs from it only in docstrings and
 # comments, so the logs below are written and checked with this file's own hash, once its code is shown to be the same.
+# (v2.py itself has one fix since the runs, in the conflict reply, so its code hash differs.)
 V2_CODE_SHA256 = "ade72740de250d0bf5c53cafee6799a3fce5e76eb4e23caeb42afb9e38e980c0"
 
 

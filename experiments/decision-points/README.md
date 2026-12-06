@@ -34,7 +34,9 @@ Test A asks at the step where the agent is about to make the stale edit. Test B 
 | B2 | B0 plus the whole current file |
 | V2 (v2 run) | B0 with only the tool message replaced by FreshLog v2's reply |
 
-v2's reply depends on what happened to the text. "Already applied" (339 moments) means every change the edit makes is already in the file. "Proposed merge" (22) means the edit applies cleanly to the current file, and v2 shows the merged result without writing it. "Conflict" (213) means a later change touched the same lines, and v2 shows them as they read now. The 213 include 36 clean merges that were not safe to apply. `../../freshlog/poc/freshlog/v2.py` has the rules.
+v2's reply depends on what happened to the text. "Already applied" (339 moments) means every change the edit makes is already in the file. "Proposed merge" (22) means the edit applies cleanly to the current file, and v2 shows the merged result without writing it. "Conflict" (213) means a later change touched the same lines, and v2 shows them as they read now. The 213 include 36 clean merges that were not safe to apply. `../../freshlog/poc/freshlog/v2_as_run.py` is the code this run used and has the rules.
+
+**A wrong reason in the conflict reply, fixed after the run.** In those 36 conflicts, v2's reply also says that the quoted text occurs more than once in the old version, with no line break before the note. That is true in 2 of the 36, where the quote repeats, and false in the other 34, where another safety rule refused the merge. `analysis/false_note_check.py` finds these moments and repeats the main shares without them, after the fact (`results/v2/false_note_check.txt`). Stale repeats V2 − B0 is then +0.3 points instead of +0.4, and re-checks −71.9 instead of −70.9. Within conflicts, stale repeats rose about as much at these 36 moments as at the other 177 (+3.0 and +2.7 points). `../../freshlog/poc/freshlog/v2.py` now gives that reason only when the quote repeats, on a line of its own. Rebuilt with it (`--v2 fixed` below), the run's inputs differ only in these 36 V2 requests: 34 lose the sentence and 2 keep it.
 
 ## How answers are scored
 
@@ -112,6 +114,7 @@ cd experiments/decision-points
 (cd analysis && python3 -m analysis_v2.decision_points --samples ../results/v2/samples_a5.csv.gz \
     --cases ../results/v2/cases_a5.jsonl --model qwen3-32b --by v2_verdict --contrasts V2-B0)   # results/v2/decision_points_a5.md
 python3 analysis/a5_class_shares.py                                 # results/v2/a5_class_shares.txt
+python3 analysis/false_note_check.py                                # results/v2/false_note_check.txt, all but its request check
 mkdir -p out && gzip -dc results/v1/samples.csv.gz > out/samples.csv
 python3 tools/poc_subgroups.py out/samples.csv results/v1/build_status.jsonl   # results/v1/subgroups.md
 bash tests/run_all.sh                                               # the job scripts, offline (about 2 min)
@@ -128,13 +131,15 @@ python3 analysis/score_samples.py --raw data/v1/poc_raw_*.tgz --states data/v1_i
 python3 analysis/score_samples.py --raw data/v2/poc_raw_*.tgz --states data/v1_inputs/poc \
     --cases results/v2/cases_a5.jsonl --model qwen3-32b --out out/samples_a5.csv.gz   # byte-identical to results/v2/
 python3 analysis/rebase_classes.py --poc data/v1_inputs/poc --samples results/v1/samples.csv.gz --out out/rebase_classes.csv
-python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs
+python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs   # with v2_as_run.py, as the run did
+python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs_fixed --v2 fixed   # with the fixed v2.py
+python3 analysis/false_note_check.py --inputs decision-points-v2-inputs.tgz   # results/v2/false_note_check.txt
 python3 tools/measurement_stats.py data/v1_inputs/poc
 python3 tools/repro_check.py <pilot_raw.tgz unpacked>/raw <poc_raw_1..8.tgz unpacked>/raw   # 3,079 of 3,500 identical
 (P=$PWD/data/v1_inputs/poc && cd ../../freshlog && FRESHLOG_POC_INPUTS=$P python3 -m poc.tests.test_v2)   # v2's classes on the 574 moments
 ```
 
-Each of these was rerun for this repository, and each output matched the stored one exactly. The report, the tables, all 292,300 and 34,440 scored rows, the v2 inputs (1,723 of 1,723 files) and the class counts (339, 58 and 177) all matched. The pilot and the full run gave the same final action for 3,079 of 3,500 answers with the same seeds (88.0%). The differences come from batch-dependent GPU arithmetic.
+Each of these was rerun for this repository, and each output matched the stored one exactly. The report, the tables, all 292,300 and 34,440 scored rows, the v2 inputs (1,723 of 1,723 files) and the class counts (339, 58 and 177) all matched. With `--v2 fixed`, 36 of the 1,723 files differ, all of them V2 requests that carried the sentence. The pilot and the full run gave the same final action for 3,079 of 3,500 answers with the same seeds (88.0%). The differences come from batch-dependent GPU arithmetic.
 
 Outputs go to `out/`, which git ignores. Running the jobs again needs a GPU cluster: `pipeline/README.md`.
 

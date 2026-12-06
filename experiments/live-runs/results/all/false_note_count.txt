@@ -1,0 +1,8 @@
+FreshLog v2's conflict replies in the live runs (v2 system, all 500 tasks)
+  half_A: 78 conflict replies, 3 with the note
+  half_B: 73 conflict replies, 1 with the note
+  all: 151 conflict replies, 4 with the note, in 4 runs
+    half_A pilot_django__django-11734, step 156, reply shown to the agent: True
+    half_A pilot_django__django-14672, step 226, reply shown to the agent: True
+    half_A pilot_django__django-16560, step 163, reply shown to the agent: True
+    half_B pilot_django__django-12325, step 180, reply shown to the agent: True

@@ -2,7 +2,8 @@
 
 For each of the 574 main-analysis moments of the v1 run it takes the v1 run's B0 request (the re-query right after the
 stale edit failed, as SWE-agent sends it) and makes V2 by replacing only the tool's error message with v2's reply
-(freshlog/poc/freshlog/v2.py check_edit, with the versions and steps the build job stored). Where the
+(check_edit of freshlog/poc/freshlog/v2_as_run.py, the code the v2 run used, with the versions and steps the
+build job stored). Where the
 error sits in the last message is found by comparing B0 with B1 (FreshLog v1's message, same template): their common
 prefix and suffix are the template, and B1's middle must equal the build job's saved v1 message (meta precheck).
 Everything else (history, tools, sampling settings) is byte-identical to B0. Checked for every moment, or it stops.
@@ -11,9 +12,11 @@ Output: a poc_inputs.tgz the Step 6 sampling job reads (poc/build_status.jsonl w
 poc/freshlog_<case>.json, poc/requests/<case>_B0.json and <case>_V2.json), plus v2_replies.csv (verdict per moment).
 
   python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out pipeline/07_v2_check
+  python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs_fixed --v2 fixed   # with v2.py
 """
 import argparse
 import csv
+import importlib
 import io
 import json
 import os
@@ -40,9 +43,12 @@ def main():
     ap.add_argument("--poc", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--measurement", default=os.path.join(REPO, "freshlog"))
+    ap.add_argument("--v2", choices=("as_run", "fixed"), default="as_run",
+                    help="as_run: poc/freshlog/v2_as_run.py, the code the v2 run used (default). fixed: poc/freshlog/v2.py, "
+                         "whose conflict reply names the repeated quote only when the quote repeats")
     a = ap.parse_args()
     sys.path.insert(0, os.path.abspath(a.measurement))
-    from poc.freshlog.v2 import check_edit   # noqa: E402
+    check_edit = importlib.import_module("poc.freshlog." + ("v2_as_run" if a.v2 == "as_run" else "v2")).check_edit
 
     rows, members, status_lines = [], {}, []
     for line in open(os.path.join(a.poc, "build_status.jsonl")):

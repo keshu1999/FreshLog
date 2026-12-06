@@ -1,0 +1,12 @@
+FreshLog v2's conflict note "The quoted text occurs more than once ..." at the 574 moments
+  moments with the note (line rule: clean merge, v2's verdict: conflict): 36 of 574, all among the 213 conflicts
+  the quote repeats in the old version, so the note is true: 2 ['S1-django-13551-qwen_masking-29', 'S1-pytest-7982-qwen_masking-61']
+  the quote occurs once, so the note is false: 34
+  V2 requests in decision-points-v2-inputs.tgz that carry the note: 36, the same moments
+
+Shares of answers, B0 -> V2 (V2 - B0 in points), each moment weighted equally. After the fact, no intervals.
+  all moments (574): stale repeats 3.5% -> 3.9% (+0.4), re-checks 83.3% -> 12.5% (-70.9), current-anchor edits 5.3% -> 24.7% (+19.3)
+  moments without the note (538): stale repeats 3.4% -> 3.7% (+0.3), re-checks 84.3% -> 12.4% (-71.9), current-anchor edits 4.5% -> 22.4% (+17.9)
+  conflicts with the note (36): stale repeats 4.9% -> 7.9% (+3.0), re-checks 68.6% -> 13.9% (-54.7), current-anchor edits 18.1% -> 58.2% (+40.1)
+  conflicts without the note (177): stale repeats 3.7% -> 6.4% (+2.7), re-checks 82.1% -> 12.9% (-69.2), current-anchor edits 5.2% -> 35.7% (+30.5)
+  the false notes only (34): stale repeats 5.0% -> 8.3% (+3.3), re-checks 68.1% -> 13.8% (-54.3), current-anchor edits 18.4% -> 58.0% (+39.6)

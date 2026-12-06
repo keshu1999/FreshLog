@@ -51,6 +51,17 @@ def test_change_touching_a_later_change_is_not_applied():
     vs = [V(1, "x()\n    if ok:\n        go()\n", "initial"), V(2, "x()\n    if ready:\n        go()\n")]
     v = check_edit(vs, "    if ok:", "    with lock:\n    if ok:", "m.py")
     assert v.kind == "conflict" and v.new_text is None
+    assert "more than once" not in v.reply   # the quote occurs once: no repeated-quote reason
+
+
+def test_as_run_copy_keeps_the_old_reason():
+    # the experiments ran v2_as_run.py, which gave the repeated-quote reason after every refused clean merge
+    from poc.freshlog import v2_as_run
+    vs = [V(1, "x()\n    if ok:\n        go()\n", "initial"), V(2, "x()\n    if ready:\n        go()\n")]
+    old = v2_as_run.check_edit(vs, "    if ok:", "    with lock:\n    if ok:", "m.py")
+    new = check_edit(vs, "    if ok:", "    with lock:\n    if ok:", "m.py")
+    assert old.kind == new.kind == "conflict" and old.region == new.region
+    assert old.reply == new.reply + " The quoted text occurs more than once in the version from step 1, so FreshLog did not apply it."
 
 
 def test_repeated_lines_are_not_merged():
@@ -85,7 +96,8 @@ def test_ambiguous_clean_merge_is_not_applied():
     vs = [V(1, "a\nb\nc\na\nb\nc\n", "initial"), V(2, "a\nb\nC\na\nb\nC\n")]
     assert classify_stale_edit(vs[0]["text"], vs[1]["text"], "b\nc", "B\nc") == ("clean_merge", True)
     v = check_edit(vs, "b\nc", "B\nc", "m.py")
-    assert v.kind == "conflict" and v.new_text is None and "more than once" in v.reply
+    assert v.kind == "conflict" and v.new_text is None
+    assert v.reply.endswith("\nThe quoted text occurs more than once in the version from step 1, so FreshLog did not apply it.")
 
 
 def test_not_stale_gets_the_reread_reply():

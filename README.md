@@ -32,6 +32,10 @@ In the pre-registered replication (15 new units), B4 − B0 was −35.9 points [
 
 **Live SWE-agent runs** ([`experiments/live-runs/`](experiments/live-runs/), Qwen3-32B on all 500 SWE-bench Verified tasks, three systems per task, plan fixed before the first job). All 1,500 runs finished. v2 did not lower stale write attempts: v2 − Baseline was +0.120 per run [−0.076, +0.332]. It refused every duplicate edit, so none ran (0 in 500 runs, against 240 for Baseline). It also solved fewer tasks: 82 of 497 (16.5%) against 106 (21.3%), a difference of −4.8 points [−8.2, −1.6], so the plan's no-loss margin of 5 points was not shown. Re-reading alone (R) raised stale write attempts by +0.504 per run [+0.018, +1.192]. The single-reply result above did not carry over to whole runs.
 
+## A fix to v2 after the experiments
+
+The experiments ran a version of FreshLog v2 whose conflict reply could give a wrong reason. After refusing a merge for safety, it said that the quoted text occurs more than once in the old version, even when it occurs once. [`v2.py`](freshlog/poc/freshlog/v2.py) now gives that reason only when it is true, on a line of its own. Nothing else changes: rebuilt with the fixed file, the decision-point v2 run's inputs differ only in the 36 replies that carried the sentence, which was false in 34 of them. The version the experiments ran is kept as [`v2_as_run.py`](freshlog/poc/freshlog/v2_as_run.py), and their scripts and checks use it, so every result here reproduces. The READMEs of [`experiments/decision-points/`](experiments/decision-points/) and [`experiments/live-runs/`](experiments/live-runs/) give the counts.
+
 ## Authors
 
 Keshav Sharma, Maithil Mehta and Sayonika Das.

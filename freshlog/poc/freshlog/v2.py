@@ -1,5 +1,9 @@
 """FreshLog v2: freshness at the write.
 
+The experiments ran v2_as_run.py, next to this file. The two differ only in the conflict reply: v2_as_run.py says
+that the quoted text occurs more than once after every refused clean merge, and this file says so only when it is
+true, on a line of its own.
+
 Before an edit runs, check_edit() compares it with the file's stored versions and returns a Verdict:
   run              the search text is in the current file and the edit re-adds nothing: run it as usual
   duplicate        it would add lines a second time that an earlier successful edit with the same search and
@@ -263,8 +267,10 @@ def check_edit(versions, search, replace, path, prior_edits=(), apply_merges=Fal
     j2 = max((y for _, y in spans), default=1)
     n = len(theirs) - (1 if cur.endswith("\n") else 0)
     a, b = min(j1 + 1, max(n, 1)), min(j2, max(n, 1))
-    note = (f" The quoted text occurs more than once in the version from step {src['step']}, so FreshLog did not "
-            f"apply it." if kind == "clean_merge" else "")
+    # a refused clean merge names the repeated quote only when the quote repeats (v2_as_run.py names it after every
+    # refused clean merge, the one difference between the two files)
+    note = (f"\nThe quoted text occurs more than once in the version from step {src['step']}, so FreshLog did not "
+            f"apply it." if kind == "clean_merge" and multi else "")
     return Verdict("conflict", region=(a, b), **common, reply=(
         f"Not applied. The lines you quoted are from the version at step {src['step']}. They changed at "
         f"{_steps(later)} ({_who(later)}) and now read ({_span(a, b)}):\n" + _window(cur, a, b) + note))

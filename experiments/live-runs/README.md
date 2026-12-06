@@ -69,7 +69,8 @@ No GPU is needed for these. From `experiments/live-runs/`:
 python3 analysis/test_a7_analysis.py                    # the analysis script's tests, including the pilot's totals
 python3 analysis/a7_analysis.py --rows results/pilot/pilot_runs_all.tsv --tasks results/pilot/pilot_tasks.txt \
     --logs data/pilot/run2_logs --out out/a7_pilot_logs  # the pilot report, as in results/pilot/a7_pilot_logs.md
-FRESHLOG_V2=../../freshlog/poc/freshlog/v2.py python3.11 pipeline/15_systems/test_freshlog_hook.py   # the hook
+FRESHLOG_V2=../../freshlog/poc/freshlog/v2_as_run.py python3.11 pipeline/15_systems/test_freshlog_hook.py   # the hook, with the v2 the jobs ran
+python3 analysis/false_note_count.py data/a7_runs.tgz   # results/all/false_note_count.txt (see "v2's conflict reply" below)
 ```
 
 The regenerated report differs from the stored one only in the script's checksum, the run time, the run tables' combined checksum (it includes their file paths) and the note under the title, which the stored run passed with `--note`.
@@ -90,7 +91,11 @@ Running the jobs themselves needs a GPU cluster: see `pipeline/README.md`.
 
 ## The FreshLog code the jobs ran
 
-The jobs unpack `pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar`, which holds FreshLog's `poc/freshlog/` package. In this copy, `v2.py` differs from the file the jobs ran only in its docstrings and comments, where file paths and names were changed. The code is the same, and `analysis/test_a7_analysis.py` checks this by comparing the two syntax trees. The jobs' `v2.py` had sha256 `5d49f8e1…`, and `analysis/a7_analysis.py` checks that every A7 log names it. Logs from a new run with this copy name this copy's hash instead, so set `V2_SHA256` in `a7_analysis.py` to that hash before you analyse your own runs.
+The jobs unpack `pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar`, which holds FreshLog's `poc/freshlog/` package. In this repository, `freshlog/poc/freshlog/v2_as_run.py` differs from the `v2.py` the jobs ran only in its docstrings and comments, where file paths and names were changed. The code is the same, and `analysis/test_a7_analysis.py` checks this by comparing the two syntax trees. `v2.py` itself has one fix since the runs (below). The jobs' `v2.py` had sha256 `5d49f8e1…`, and `analysis/a7_analysis.py` checks that every A7 log names it. Logs from a new run name the hash of the v2 file it used, so set `V2_SHA256` in `a7_analysis.py` to that hash before you analyse your own runs.
+
+## v2's conflict reply, fixed after the runs
+
+v2's conflict reply could say that the quoted text occurs more than once in the old version when it occurs once (see `../decision-points/README.md`, "A wrong reason in the conflict reply"). In these runs the note appeared in 4 of the 151 conflict replies v2 gave, each in a different run (`results/all/false_note_count.txt`). The logs keep each reply but not the file versions, so whether those 4 quotes repeat is not known. `v2.py` now gives that reason only when the quote repeats. The jobs ran the code kept in `v2_as_run.py`.
 
 ## Layout
 
@@ -98,8 +103,8 @@ The jobs unpack `pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar`,
 |---|---|
 | `plans/` | the frozen analysis plan, with its three amendments |
 | `pipeline/` | the HTCondor job files as they ran (`pipeline/README.md`) |
-| `analysis/` | `a7_analysis.py`, which computes everything the plan fixes, and its tests |
-| `results/all/` | the analysis of all 500 tasks: the report and one row per run |
+| `analysis/` | `a7_analysis.py`, which computes everything the plan fixes, and its tests. `false_note_count.py` counts the conflict reply's wrong-reason sentence. |
+| `results/all/` | the analysis of all 500 tasks: the report, one row per run, and the note's count |
 | `results/half_A/` | the early analysis of the first 250 tasks |
 | `results/pilot/` | the pilot's run tables, its summary and the analysis script's two reports on it |
 | `data/a7_runs.tgz` | all 1,500 runs: run tables, per-attempt logs written by FreshLog's hook, and the proxy's request parameters |

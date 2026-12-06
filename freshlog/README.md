@@ -1,6 +1,6 @@
 # FreshLog measurement study: does stale state happen in real agent runs?
 
-> This folder is FreshLog's code. `fstale/` is the stale-edit detector behind the measurements below. `poc/freshlog/engine.py` is the FreshLog engine (v1), and `poc/freshlog/v2.py` is FreshLog v2, which checks every write against the versions the engine stored. The rest of `poc/` rebuilds recorded stale moments for the decision-point experiments in `../experiments/decision-points/`. `poc/README.md` lists what changed after commit 33dd8b3, the version the first decision-point run used.
+> This folder is FreshLog's code. `fstale/` is the stale-edit detector behind the measurements below. `poc/freshlog/engine.py` is the FreshLog engine (v1), and `poc/freshlog/v2.py` is FreshLog v2, which checks every write against the versions the engine stored. The rest of `poc/` rebuilds recorded stale moments for the decision-point experiments in `../experiments/decision-points/`. `poc/README.md` lists what changed after commit 33dd8b3, the version the first decision-point run used. `poc/freshlog/v2_as_run.py` is v2 as the experiments ran it. `v2.py` has one fix since, in the conflict reply ([main README](../README.md#a-fix-to-v2-after-the-experiments)).
 
 This folder replays **existing public SWE-bench Verified trajectories** and finds the steps where an agent acts on a picture of a file that is no longer true. It needs no GPU, no Docker, and no accounts. A full run over 3,100 trajectories takes about 80 seconds on a laptop.
 
