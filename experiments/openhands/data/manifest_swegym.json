@@ -1,0 +1,28 @@
+{
+ "datasets": {
+  "swegym_oh_all": {
+   "hf_repo": "SWE-Gym/OpenHands-Sampled-Trajectories",
+   "hf_commit": "baf3a4e4bff514d48ddc08a93a2ade5c126212c7",
+   "selection_rule": "all rows",
+   "parquet": [
+    {
+     "path": "data/train.raw-00000-of-00003.parquet",
+     "bytes": 70817777,
+     "sha256": "29d038b0c34eb0e50a19730f3cf3daa5a156c2d7e9c871c01b568acbab6aae07"
+    },
+    {
+     "path": "data/train.raw-00001-of-00003.parquet",
+     "bytes": 78471672,
+     "sha256": "64a5d435b777a47e2544de1cc3bf61e5452bab1237fc43e70220e13f2f901516"
+    },
+    {
+     "path": "data/train.raw-00002-of-00003.parquet",
+     "bytes": 151806160,
+     "sha256": "1e388384f0dbf65421b53ef37d4f92c10e1e458f597bf61326fa047b8e21b597"
+    }
+   ],
+   "freshlog_measurement_commit": "8bd65c1",
+   "oh_adapter_sha256": "d28a2973d598c6542faca3834e5ce54ce700931f8b5b3bfc3ca18dde66fc16d8"
+  }
+ }
+}

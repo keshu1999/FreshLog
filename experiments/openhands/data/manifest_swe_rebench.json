@@ -1,0 +1,18 @@
+{
+ "datasets": {
+  "swe_rebench_oh_strat5000": {
+   "hf_repo": "nebius/SWE-rebench-openhands-trajectories",
+   "hf_commit": "35455389ab51bf5e2306bfd436ef72d0f98bf882",
+   "selection_rule": "--stratified 5000 --seed 0",
+   "parquet": [
+    {
+     "path": "trajectories.parquet",
+     "bytes": 2079503354,
+     "sha256": "14048dd1fcd22ce094b6e85f8a38f223a9ef1327031aaaad052804870212efa1"
+    }
+   ],
+   "freshlog_measurement_commit": "8bd65c1",
+   "oh_adapter_sha256": "8add08c1f177d27f53e8045c31b1a4b303f199b40a85b94c1ae59b8c18af21eb"
+  }
+ }
+}

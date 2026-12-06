@@ -43,6 +43,7 @@ experiments/live-runs/pipeline/*/*.out
 experiments/live-runs/pipeline/*/*.err
 experiments/live-runs/pipeline/*/*.tgz
 experiments/live-runs/out/
+experiments/live-runs/data/a7/
 # The FreshLog code the live jobs unpack is a tar, so it is kept despite *.tar above
 !experiments/live-runs/pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar
 

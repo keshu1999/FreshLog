@@ -6,7 +6,7 @@ task and system, written in each job by pipeline/16_pilot/pilot_tools.py) and, f
 the runs' freshlog logs (pipeline/15_systems/freshlog_hook.py, inside each job's pilot_<IID>_out.tgz).
 
     python3 a7_analysis.py --rows DIR_OR_TSV ... --queue QUEUE_FILE ... --half A|all [--exclusions FILE]
-                           [--archives DIR | --logs DIR] --out PREFIX
+                           [--archives DIR | --logs DIR] [--proxy-params TSV ...] --out PREFIX
     python3 a7_analysis.py --rows TSV --tasks LIST --out PREFIX      (an explicit task list: the pilot test)
 
 Writes PREFIX.md (the tables) and PREFIX_runs.csv (one line per run). Standard library only, Python 3.8+.
@@ -49,6 +49,16 @@ Rules, written and committed before any A7 result was read (plan, section 7):
   outgrew the context, a model outcome). in_resolve_rate agrees within a task. The acted counts follow each system's
   rule. With logs, every run has one log, its recount equals its row, and it names v2.py sha256 5d49f8e1... and
   freshlog-measurement 8bd65c1.
+- Added Dec 2 by the plan amendment of that day, before any half-B analysis: a run stopped by
+  pilot.sh's per-run time limit has exit status time_limit (set by a7_extract.py) and is kept as a model outcome. It
+  has an empty patch, so it counts as not resolved. Its proxy requests may number one more than its model calls, the
+  last logged as HTTP 502, because that request was in flight when the run was stopped. An empty exit status still
+  stops the script.
+- Added Dec 2 by a second plan amendment of that day, before any half-B analysis: a client-timeout retry is not a
+  model call. SWE-agent stopped waiting for a reply and sent the same messages again (section 3 counts the retry in the
+  seed index), so the agent never saw the first reply. With --proxy-params (a7_extract.py's proxy_params.tsv), a run
+  may have as many more requests than model calls as the proxy logged with no client reply (client_no_reply), all
+  answered with HTTP 200.
 """
 import argparse
 import collections
@@ -175,6 +185,25 @@ def read_exclusions(path):
     return out
 
 
+def read_no_reply(paths):
+    """{(instance, system): requests the proxy logged with no client reply}, from a7_extract.py's proxy_params.tsv."""
+    out = {}
+    for p in paths or ():
+        with open(p, encoding="utf-8", newline="") as f:
+            rd = csv.DictReader(f, delimiter="\t")
+            if not {"instance", "system", "client_no_reply"} <= set(rd.fieldnames or ()):
+                raise InputError(f"{p}: no instance, system and client_no_reply columns")
+            for r in rd:
+                k = (r["instance"], r["system"])
+                if k in out:
+                    raise InputError(f"{p}: two lines for {k[0]} {k[1]}")
+                try:
+                    out[k] = int(r["client_no_reply"] or 0)
+                except ValueError:
+                    raise InputError(f"{p}: client_no_reply of {k[0]} {k[1]} is {r['client_no_reply']!r}")
+    return out
+
+
 def parse_log(text, where):
     recs = []
     for n, line in enumerate(text.splitlines(), 1):
@@ -255,8 +284,9 @@ def recount(recs):
             "next": nxt}
 
 
-def parse_row(r):
-    """(problems, parsed) for one run's row. Setup checks only, no outcome is judged."""
+def parse_row(r, no_reply=0):
+    """(problems, parsed) for one run's row. Setup checks only, no outcome is judged. no_reply: the requests the proxy
+    logged with no client reply (proxy_params.tsv), 0 when not given."""
     where = f"{r['instance']} {r['system']}"
     p = []
     if not r["exit_status"]:
@@ -297,14 +327,21 @@ def parse_row(r):
         p.append(f"{where}: acted on {ints['acted']} attempts, its rule gives {rule}")
     calls, reqs = ints["api_calls"], ints["proxy_requests"]
     plain = {"200": calls} if calls else {}
-    ctx_end = False
+    ctx_end = limit_end = False
+    retries = 0
     if st == plain and reqs == calls:
         pass
     elif "exit_context" in r["exit_status"] and st == dict(plain, **{"400": 1}) and reqs == calls + 1:
         ctx_end = True
+    elif r["exit_status"] == "time_limit" and st == dict(plain, **{"502": 1}) and reqs == calls + 1:
+        limit_end = True                     # the plan's Dec 2 amendment: the request in flight when the run was stopped
+    elif no_reply and reqs == calls + no_reply and st == {"200": reqs}:
+        retries = no_reply                   # plan amendment of Dec 2: client-timeout retries are not model calls
     else:
         p.append(f"{where}: {reqs} proxy requests {st} against {calls} model calls")
-    return p, {"ints": ints, "v2": v2k, "rr": rrk, "ctx_end": ctx_end}
+    if r["exit_status"] == "time_limit" and ints["patch_chars"] != 0:
+        p.append(f"{where}: stopped by the time limit but has a patch of {ints['patch_chars']} characters")
+    return p, {"ints": ints, "v2": v2k, "rr": rrk, "ctx_end": ctx_end, "limit_end": limit_end, "retries": retries}
 
 
 def values(r, pr, rc):
@@ -397,7 +434,8 @@ def report(ctx, tasks, vals, rr_tasks, con, rcon, logs_used):
           f"- Task set: {ctx['task_label']}.",
           f"- Order check: {ctx['order_line']}.",
           f"- Run tables: {ctx['rows_line']}.",
-          f"- Per-attempt logs: {ctx['logs_line']}.",
+          f"- Per-attempt logs: {ctx['logs_line']}."] + ([f"- Proxy parameters: {ctx['proxy_line']}."]
+                                                        if ctx.get("proxy_line") else []) + [
           f"- Bootstrap: percentile, {ctx['reps']:,} resamples of the tasks, random.Random({ctx['seed']}), the same "
           f"draws for every metric of a task set.", ""]
     L += ["## Setup checks (all passed, no outcomes involved)", ""] + [f"- {x}" for x in ctx["checks"]] + [""]
@@ -514,6 +552,11 @@ def report(ctx, tasks, vals, rr_tasks, con, rcon, logs_used):
     if any(ctxn.values()):
         L += ["", "Runs whose last request got HTTP 400 because the prompt outgrew the context: " +
               ", ".join(f"{NAME[s]} {ctxn[s]}" for s in SYSTEMS) + "."]
+    tln = {s: sum(vals[t][s]["exit_status"] == "time_limit" for t in tasks) for s in SYSTEMS}
+    if any(tln.values()):
+        L += ["", "Runs stopped by pilot.sh's per-run time limit (exit status time_limit, plan amendment of Dec 2): " +
+              ", ".join(f"{NAME[s]} {tln[s]}" for s in SYSTEMS) + ". Each is kept as a model outcome and counts as "
+              "not resolved, and its counts cover the steps it ran."]
 
     # 6. what would count
     def below(c):
@@ -629,13 +672,22 @@ def run(a):
     if not tasks and not problems:
         raise InputError("no paired task to analyse")
 
-    parsed, ctx_runs = {}, 0
+    noreply = read_no_reply(a.proxy_params)
+    if a.proxy_params:
+        pdig = hashlib.sha256("".join(f"{p}\t{sha256_file(p)}\n" for p in sorted(a.proxy_params)).encode()).hexdigest()
+        ctx["proxy_line"] = (", ".join(f"`{p}`" for p in a.proxy_params) +
+                             f" (combined sha256 {pdig[:16]}), read for client_no_reply only")
+    parsed, ctx_runs, lim_runs, tl_runs, rt_runs, rt_reqs = {}, 0, 0, 0, 0, 0
     for t in tasks:
         for s in SYSTEMS:
-            pr_problems, pr = parse_row(by[(t, s)])
+            pr_problems, pr = parse_row(by[(t, s)], noreply.get((t, s), 0))
             problems += pr_problems
             parsed[(t, s)] = pr
             ctx_runs += bool(pr and pr["ctx_end"])
+            lim_runs += bool(pr and pr["limit_end"])
+            tl_runs += by[(t, s)]["exit_status"] == "time_limit"
+            rt_runs += bool(pr and pr["retries"])
+            rt_reqs += pr["retries"] if pr else 0
         flags = {by[(t, s)]["in_resolve_rate"] for s in SYSTEMS}
         if len(flags) > 1:
             problems.append(f"{t}: in_resolve_rate differs between its runs ({sorted(flags)})")
@@ -683,13 +735,25 @@ def run(a):
             print(f"  ... and {len(problems) - 60} more")
         return 3
 
+    exc = []
+    if ctx_runs:
+        exc.append(f"runs ending with exit_context: {ctx_runs}, each with one more request, answered with HTTP 400")
+    if lim_runs:
+        exc.append(f"runs stopped by the time limit with a request in flight: {lim_runs}, each with one more "
+                   f"request, logged as HTTP 502")
+    if rt_runs:
+        exc.append(f"runs with a client-timeout retry: {rt_runs}, with {rt_reqs} more "
+                   f"request{'' if rt_reqs == 1 else 's'} than model calls in all, each answered with HTTP 200 and "
+                   f"logged by the proxy as not received by the agent")
     ctx["checks"] = [
         f"every task of the set has its three runs or a listed exclusion: {len(tasks)} paired, "
         f"{len(ctx['excluded'])} excluded",
         "one row per run, every row complete and numeric, an exit status in every run",
-        "proxy requests equal model calls with HTTP 200 throughout" +
-        (f" (runs ending with exit_context: {ctx_runs}, each with one more request, answered with HTTP 400)"
-         if ctx_runs else ""),
+        "proxy requests equal model calls with HTTP 200 throughout" + (f" ({', and '.join(exc)})" if exc else "")]
+    if tl_runs:
+        ctx["checks"].append(f"runs stopped by the per-run time limit (exit status time_limit, plan amendment "
+                             f"of Dec 2): {tl_runs}, each with an empty patch")
+    ctx["checks"] += [
         "in_resolve_rate agrees within every task",
         "Baseline acted on no attempt, R on exactly its reread verdicts, v2 on exactly its non-run verdicts",
         "stale attempts equal the stale verdict counts, and stale repeats do not exceed them",
@@ -724,6 +788,8 @@ def parse_args(argv):
     lg = ap.add_mutually_exclusive_group()
     lg.add_argument("--archives", help="folder holding the jobs' pilot_<IID>_out.tgz (read in memory)")
     lg.add_argument("--logs", help="folder holding unpacked pilot_<IID>/freshlog_<system>.jsonl")
+    ap.add_argument("--proxy-params", nargs="+", help="a7_extract.py's proxy_params.tsv files, read for "
+                                                      "client_no_reply (client-timeout retries)")
     ap.add_argument("--out", required=True, help="output prefix: writes PREFIX.md and PREFIX_runs.csv")
     ap.add_argument("--note", help="a line printed under the title (e.g. that a run is a test, not A7 results)")
     ap.add_argument("--reps", type=int, default=10000)

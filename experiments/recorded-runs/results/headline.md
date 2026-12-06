@@ -1,0 +1,29 @@
+| metric | ct_raw | ct_masking | ct_summary | ct_qwen_raw | ct_qwen_masking | sa_claude4 | oh_claude4 |
+|---|---|---|---|---|---|---|---|
+| setup | SWE-agent + Gemini 2.5 Flash, no context management (B0) | SWE-agent + Gemini 2.5 Flash, observation masking M=10 (B1) | SWE-agent + Gemini 2.5 Flash, LLM summarization N=21 M=10 | SWE-agent + Qwen3-32B, no context management (B0) | SWE-agent + Qwen3-32B, observation masking M=10 (B1) | SWE-agent + Claude 4 Sonnet (str_replace_editor), leaderboard run | OpenHands CodeAct + Claude 4 Sonnet, leaderboard run |
+| runs | 500 | 500 | 500 | 500 | 500 | 100 | 500 |
+| runs_with_stale_% | 32.2 | 29.4 | 36.8 | 14.0 | 15.2 | 0.0 | 1.4 |
+| stale_events | 1364 | 1182 | 1014 | 363 | 417 | 0 | 7 |
+| stale_episodes | 650 | 503 | 570 | 162 | 160 | 0 | 7 |
+| stale_per_100_steps | 5.7 | 5.6 | 4.0 | 1.5 | 1.5 | 0.0 | 0.0 |
+| S1 | 1346 | 1158 | 989 | 362 | 392 | 0 | 6 |
+| S2 | 0 | 14 | 21 | 0 | 24 | 0 | 0 |
+| S3 | 18 | 10 | 4 | 1 | 1 | 0 | 1 |
+| possible_S3 | 1 | 8 | 1 | 4 | 0 | 0 | 2 |
+| failed_edits_stale | 1272 | 1062 | 903 | 172 | 187 | 0 | 4 |
+| failed_edits_all_not_found | 2133 | 1674 | 1808 | 890 | 1381 | 0 | 28 |
+| stale_share_of_not_found_% | 59.6 | 63.4 | 49.9 | 19.3 | 13.5 | 0.0 | 14.3 |
+| never_seen_(hallucinated) | 852 | 575 | 890 | 700 | 1158 | 0 | 22 |
+| silent_duplicate_edits | 88 | 119 | 109 | 190 | 227 | 0 | 3 |
+| line_number_after_change | 4 | 1 | 2 | 1 | 3 | 0 | 0 |
+| wasted_steps_after_failure | 4305 | 3967 | 3164 | 718 | 1244 | 0 | 15 |
+| fresh_content_was_visible_% | 99.8 | 99.2 | 99.8 | 99.4 | 98.3 | 0.0 | 85.7 |
+| fresh_any_window_visible_% | 99.8 | 99.7 | 99.8 | 100.0 | 99.8 | 0.0 | 85.7 |
+| freshlog_would_warn_% | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 100.0 |
+| rereads_visible | 3601 | 2823 | 3058 | 4271 | 3815 | 249 | 1350 |
+| rereads_masked | 0 | 387 | 268 | 0 | 1211 | 0 | 0 |
+| reread_tokens_%_of_obs | 18.2 | 18.5 | 15.8 | 23.6 | 23.6 | 1.9 | 2.2 |
+| history_cmds_per_run | 0.4 | 0.3 | 0.2 | 0.0 | 0.0 | 1.3 | 0.5 |
+| shell_share_of_file_changes_% | 14.4 | 10.5 | 9.2 | 3.2 | 4.2 | 35.2 | 8.7 |
+| resolved_%_with_stale | 19.3 | 29.3 | 29.9 | 7.1 | 11.8 | – | 28.6 |
+| resolved_%_without_stale | 39.2 | 38.2 | 39.6 | 18.6 | 15.6 | 73.0 | 71.0 |

@@ -10,7 +10,11 @@
    ran, the recount against the row, and the same result from unpacked logs and from a job archive.
 4. The A7 order and halves on 500 made-up ids: half A, a missing run, an exclusion, half B missing, a wrong order.
 5. Setup checks: each broken row stops the script with exit 3 and writes nothing. A run ending with exit_context
-   and one HTTP 400 passes.
+   and one HTTP 400 passes. A run stopped by the time limit (the plan amendment of Dec 2) passes with an empty patch
+   and at most one more request, logged as HTTP 502. Without its time_limit status, or with any other extra request
+   or a patch, it stops the script. A client-timeout retry (the second plan amendment of Dec 2) passes when the proxy
+   logged that many requests with no client reply (proxy_params.tsv), all answered with HTTP 200, and stops the
+   script otherwise.
 """
 import ast
 import contextlib
@@ -303,6 +307,22 @@ def test_order_and_halves():
 
 
 # ---------------------------------------------------------------- 5. setup checks
+# A run stopped by pilot.sh's time limit with its last request in flight, as pytest-5787 Baseline in half B: an empty
+# patch (graded as nothing) and one more request than model calls, logged as HTTP 502.
+STOPPED = {"exit_status": "time_limit", "patch_chars": 0, "resolved": "", "adjusted": "", "proxy_requests": 11,
+           "proxy_statuses": '{"200": 10, "502": 1}'}
+
+
+def write_params(path, no_reply):
+    """a7_extract.py's proxy_params.tsv with its real columns. The script reads only client_no_reply."""
+    cols = ["instance", "system", "requests", "model", "temperature", "top_p", "enable_thinking", "max_tokens",
+            "seed_ok", "statuses", "client_no_reply"]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\t".join(cols) + "\n")
+        for (t, s), n in no_reply.items():
+            f.write("\t".join([t, s] + [""] * 8 + [str(n)]) + "\n")
+
+
 def test_setup_checks():
     t1, t2 = "aa__aa-1", "bb__bb-2"
     good = {(t, s): {} for t in (t1, t2) for s in A.SYSTEMS}
@@ -318,6 +338,15 @@ def test_setup_checks():
          "unknown verdicts"),
         ("ctx400", {(t2, "baseline"): {"proxy_requests": 11, "proxy_statuses": '{"200": 10, "400": 1}'}},
          "11 proxy requests"),
+        # the time limit (the plan amendment of Dec 2): the row as it was before the amendment, with no exit status
+        ("noexit", {(t1, "baseline"): {**STOPPED, "exit_status": ""}}, "no exit status"),
+        # an HTTP 502 without the time_limit status, two of them, a 400 instead, or a patch
+        ("x502", {(t1, "v2"): {**STOPPED, "exit_status": "submitted"}}, "11 proxy requests"),
+        ("limit2", {(t1, "v2"): {**STOPPED, "proxy_requests": 12, "proxy_statuses": '{"200": 10, "502": 2}'}},
+         "12 proxy requests"),
+        ("limit400", {(t1, "v2"): {**STOPPED, "proxy_statuses": '{"200": 10, "400": 1}'}}, "11 proxy requests"),
+        ("limitpatch", {(t1, "v2"): {**STOPPED, "patch_chars": 100, "resolved": "False", "adjusted": "False"}},
+         "stopped by the time limit but has a patch of 100 characters"),
     ]
     with tempfile.TemporaryDirectory() as d:
         write_list(os.path.join(d, "tasks.txt"), [t1, t2])
@@ -342,6 +371,52 @@ def test_setup_checks():
         code, text = call("--rows", p, *base, "--out", os.path.join(d, "ctx"))
         assert code == 0 and "(runs ending with exit_context: 1, each with one more request" in text, text
         assert "| submitted (exit_context) | 0 | 1 | 0 |" in open(os.path.join(d, "ctx.md"), encoding="utf-8").read()
+        # runs stopped by the time limit: t1 Baseline with its last request in flight (logged as HTTP 502), t2 R
+        # stopped between requests. Both are kept, and each counts as not resolved.
+        p = os.path.join(d, "limit.tsv")
+        stop = {(t1, "baseline"): STOPPED, (t2, "reread"): {**STOPPED, "proxy_requests": 10,
+                                                          "proxy_statuses": '{"200": 10}'}}
+        write_table(p, [mkrow(t, s, **stop.get((t, s), {})) for t, s in good])
+        code, text = call("--rows", p, *base, "--out", os.path.join(d, "limit"))
+        assert code == 0, text
+        assert "(runs stopped by the time limit with a request in flight: 1, each with one more request, logged as " \
+               "HTTP 502)" in text, text
+        assert "runs stopped by the per-run time limit (exit status time_limit, plan amendment of Dec 2): 2, each " \
+               "with an empty patch" in text, text
+        md = open(os.path.join(d, "limit.md"), encoding="utf-8").read()
+        assert "| time_limit | 1 | 1 | 0 |" in md, md
+        assert "per-run time limit (exit status time_limit, plan amendment of Dec 2): Baseline 1, R 1, v2 0." in md
+        assert ";" not in md.split("## Setup checks")[1]
+        out = {(r["instance"], r["system"]): r for r in read_csv(os.path.join(d, "limit_runs.csv"))}
+        assert out[(t1, "baseline")]["resolved"] == "0" and out[(t2, "reread")]["resolved"] == "0"
+        assert out[(t1, "baseline")]["exit_status"] == "time_limit"
+        # a client-timeout retry, as sphinx-7757 v2 in half B: one more request than model calls, answered with HTTP
+        # 200, that the proxy logged as never received by the client
+        p = os.path.join(d, "retry.tsv")
+        write_table(p, [mkrow(t, s, **({"proxy_requests": 11, "proxy_statuses": '{"200": 11}'}
+                                        if (t, s) == (t1, "v2") else {})) for t, s in good])
+        pp = os.path.join(d, "params.tsv")
+        write_params(pp, {(t, s): int((t, s) == (t1, "v2")) for t, s in good})
+        code, text = call("--rows", p, *base, "--proxy-params", pp, "--out", os.path.join(d, "retry"))
+        assert code == 0, text
+        assert "(runs with a client-timeout retry: 1, with 1 more request than model calls in all, each answered " \
+               "with HTTP 200 and logged by the proxy as not received by the agent)" in text, text
+        md = open(os.path.join(d, "retry.md"), encoding="utf-8").read()
+        assert "- Proxy parameters: `" in md and ";" not in md.split("## Setup checks")[1]
+        # without the proxy parameters, or with a count that does not match, it stops the script
+        code, text = call("--rows", p, *base, "--out", os.path.join(d, "retry_none"))
+        assert code == 3 and "11 proxy requests" in text, text
+        write_params(pp, {(t1, "v2"): 2})
+        code, text = call("--rows", p, *base, "--proxy-params", pp, "--out", os.path.join(d, "retry_two"))
+        assert code == 3 and "11 proxy requests" in text, text
+        # an extra request answered with an error is not a retry
+        write_table(p, [mkrow(t, s, **({"proxy_requests": 11, "proxy_statuses": '{"200": 10, "500": 1}'}
+                                        if (t, s) == (t1, "v2") else {})) for t, s in good])
+        write_params(pp, {(t1, "v2"): 1})
+        code, text = call("--rows", p, *base, "--proxy-params", pp, "--out", os.path.join(d, "retry_500"))
+        assert code == 3 and "11 proxy requests" in text, text
+        for name in ("retry_none", "retry_two", "retry_500"):
+            assert not os.path.exists(os.path.join(d, f"{name}.md")), name
         # two rows for one run
         p = os.path.join(d, "dup.tsv")
         write_table(p, [mkrow(t, s) for t, s in good] + [mkrow(t1, "v2")])
