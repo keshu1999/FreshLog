@@ -52,6 +52,10 @@ What this says, in the plan's terms:
 
 `results/half_A/` is the analysis of the first 250 tasks, which the plan set aside for an early look. The full run supersedes it.
 
+## The hook in the real harness, with no model
+
+Before the pilot, step 15 of the pipeline replayed recorded runs inside the real harness with FreshLog's hook installed (`pipeline/15_systems/`). With the hook in Baseline mode, the replays reproduced the recordings, apart from the order of lines in one observation and the last step of a run that was stopped at the 250-call limit. In the replay of `django__django-12713` (124 edits), R and v2 both stepped in at the same 30 failed edits, 9 of them stale (8 conflicts and 1 already applied) and 21 whose text was never in the file. The replay's observations differed from the recording only there: 214 of 245 were identical, against 244 of 245 in Baseline.
+
 ## The pilot (A6)
 
 10 random tasks, 30 runs (`results/pilot/`):

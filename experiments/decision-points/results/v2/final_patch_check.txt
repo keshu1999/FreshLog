@@ -1,0 +1,31 @@
+read ct_masking: 499 final patches
+read ct_qwen_masking: 500 final patches
+read ct_qwen_raw: 500 final patches
+read ct_raw: 498 final patches
+read ct_summary: 496 final patches
+
+== 1. v2's verdict at the 574 moments, and the agent's intended change in its final patch
+  -- recorded by all
+     already_applied  n=339  file in final patch 305  checkable 246  change in final patch 139 (57%)
+     clean_merge      n= 22  file in final patch  21  checkable  17  change in final patch   5 (29%)
+     conflict         n=213  file in final patch 189  checkable 145  change in final patch  40 (28%)
+  -- recorded by gemini
+     already_applied  n=306  file in final patch 274  checkable 220  change in final patch 126 (57%)
+     clean_merge      n= 18  file in final patch  17  checkable  14  change in final patch   4 (29%)
+     conflict         n=166  file in final patch 145  checkable 110  change in final patch  30 (27%)
+  -- recorded by qwen
+     already_applied  n= 33  file in final patch  31  checkable  26  change in final patch  13 (50%)
+     clean_merge      n=  4  file in final patch   4  checkable   3  change in final patch   1 (33%)
+     conflict         n= 47  file in final patch  44  checkable  35  change in final patch  10 (29%)
+
+   control for part 2: lines the 574 stale edits add (not duplicates) appear twice within one hunk of the final patch in 25 of 405 moments
+
+== 2. silent duplicates: does the duplicated line survive into the final patch?
+  all    flags 733  edit found 733  file in final patch 648  duplicate in final patch 369 (50%), within one hunk 360, in 64 runs, 8 of them resolved
+         of these, in files that existed before the run (repository code): 119 flags in 37 runs (6 resolved). In files the agent created: 250 flags
+  gemini flags 316  edit found 316  file in final patch 255  duplicate in final patch  65 (21%), within one hunk  56, in 19 runs, 5 of them resolved
+         of these, in files that existed before the run (repository code): 63 flags in 18 runs (5 resolved). In files the agent created: 2 flags
+  qwen   flags 417  edit found 417  file in final patch 393  duplicate in final patch 304 (73%), within one hunk 304, in 45 runs, 3 of them resolved
+         of these, in files that existed before the run (repository code): 56 flags in 19 runs (1 resolved). In files the agent created: 248 flags
+
+wrote final_patch_check.csv and final_patch_check_duplicates.csv

@@ -93,6 +93,10 @@ What this shows:
 - FreshLog v1's edit check raised stale repeats by 3.3 points while cutting re-checks by 24.7.
 - FreshLog v2's reply shows no clear change in stale repeats (+0.4, the interval includes 0) and turns most re-checks into moving on or editing the current lines. "Already applied" works as intended. The conflict and proposed-merge replies raise stale repeats a little, and the proposed-merge group is small (22 moments).
 
+### What the agents finally submitted
+
+`analysis/final_patch_check.py` compares each moment and each flagged duplicate with the patch the recorded agent finally submitted (`results/v2/final_patch_check.txt`). Of the 22 proposed merges, the agent's intended change was in its final patch in 5 of the 17 that could be checked, so merges are proposed and never written. Of the 417 silent duplicates the detector flagged in Qwen3-32B's runs, the duplicated line was still in the final patch in 304 (73%). For comparison, a line that an ordinary stale edit adds appears twice in one hunk of the final patch in 25 of 405 moments (6%).
+
 ## Limits
 
 - **One decision, not whole runs.** Whether fewer re-checks mean fewer steps per run or more solved tasks needs live runs.
@@ -134,6 +138,7 @@ python3 analysis/rebase_classes.py --poc data/v1_inputs/poc --samples results/v1
 python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs   # with v2_as_run.py, as the run did
 python3 analysis/build_a5_inputs.py --poc data/v1_inputs/poc --out out/v2_inputs_fixed --v2 fixed   # with the fixed v2.py
 python3 analysis/false_note_check.py --inputs decision-points-v2-inputs.tgz   # results/v2/false_note_check.txt
+python3 analysis/final_patch_check.py --poc data/v1_inputs/poc --out-csv out/final_patch_check.csv > out/final_patch_check.txt   # results/v2/final_patch_check.*, needs the archives ../../freshlog/setup.sh downloads
 python3 tools/measurement_stats.py data/v1_inputs/poc
 python3 tools/repro_check.py <pilot_raw.tgz unpacked>/raw <poc_raw_1..8.tgz unpacked>/raw   # 3,079 of 3,500 identical
 (P=$PWD/data/v1_inputs/poc && cd ../../freshlog && FRESHLOG_POC_INPUTS=$P python3 -m poc.tests.test_v2)   # v2's classes on the 574 moments
