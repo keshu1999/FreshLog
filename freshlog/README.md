@@ -60,7 +60,7 @@ The context each step could see is read from the prompt SWE-agent recorded with 
 
 ## Validation gates
 
-1. **`./run.sh selftest`**: 16 synthetic trajectories, one per behavior, including negative cases (a no-op edit, text never seen, text outside the window, a same-length change below the insert line). All must pass.
+1. **`./run.sh selftest`**: 17 synthetic trajectories, one per behavior, including negative cases (a no-op edit, text never seen, text outside the window, a same-length change below the insert line) and an OpenHands run that uses one tool-call id for every call. All must pass.
 2. **`./run.sh pilot`**: coverage per dataset (target ≥98% of tool steps classified; any tracked field stuck at 0 is highlighted) plus readable timelines. About half the sampled runs contain flagged events (to check precision) and half are random (to check misses).
 3. **`./run.sh labels`**: a blind sheet of 50 stratified flagged events plus 20 unflagged failed edits. The detector's verdict is in `label_key.csv`; don't open it until both annotators finish.
 
@@ -75,3 +75,4 @@ To check examples by hand: `.venv/bin/python show_steps.py <dataset> <task_id> <
 * **Prevalence is strongly model-dependent:** frequent for Gemini 2.5 Flash and Qwen3-32B, rare for Claude 4 Sonnet.
 * **Resolved-rate differences are correlational:** harder tasks produce more edits and more chances for staleness.
 * Shell writes to files we never saw by name (e.g. a Python script that rewrites a file) are not tracked, so **S3 is a lower bound**.
+* The detector reads only the **first 400 characters of an edit's reply** to tell its outcome, so a long warning at the start of a reply can hide a failed edit. In the 3,100 runs this happens in one task and hides 17 failed stale edits (`../experiments/recorded-runs/`).

@@ -1,0 +1,31 @@
+core_review_id,config,dataset,later_action_index,file,fstale_verdict,fstale_stale_type,fstale_fresh_content_visible,fstale_source_visible,n_events_at_step,other_steps_same_file,fstale_commit
+CORE001,G_SUM,ct_summary,106,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 78 79 86 91 94 96 98 99,8bd65c1
+CORE002,G_RAW,ct_raw,12,tests/test_markup.py,failed_edit,S1,True,True,1,13 17,8bd65c1
+CORE003,G_SUM,ct_summary,132,pylint/config/find_default_config_files.py,none,,,,0,152,8bd65c1
+CORE004,G_SUM,ct_summary,22,xarray/core/computation.py,failed_edit,S1,True,True,1,17 18 29 89 163 187 197 206,8bd65c1
+CORE005,G_SUM,ct_summary,30,django/db/models/expressions.py,failed_edit,S1,True,True,1,13 20 22 28 31,8bd65c1
+CORE006,G_SUM,ct_summary,94,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 78 79 86 91 96 98 99 106,8bd65c1
+CORE007,G_SUM,ct_summary,134,pylint/config/find_default_config_files.py,none,,,,0,152,8bd65c1
+CORE008,G_SUM,ct_summary,18,sphinx/domains/python.py,failed_edit,S1,True,True,1,11 13 14 16,8bd65c1
+CORE009,Q_MASK,ct_qwen_masking,34,reproduce_bug.py,silent_duplicate_edit,S1,True,True,1,73 87 114 129 133 134,8bd65c1
+CORE010,G_SUM,ct_summary,133,pylint/config/find_default_config_files.py,none,,,,0,152,8bd65c1
+CORE011,G_SUM,ct_summary,153,run_tests.py,silent_duplicate_edit,S2,True,False,1,,8bd65c1
+CORE012,Q_MASK,ct_qwen_masking,31,reproduce_bug.py,none,,,,0,34 73 87 114 129 133 134,8bd65c1
+CORE013,G_SUM,ct_summary,78,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 79 86 91 94 96 98 99 106,8bd65c1
+CORE014,Q_RAW,ct_qwen_raw,20,astropy/utils/compat/numpycompat.py,none,,,,0,,8bd65c1
+CORE015,G_SUM,ct_summary,29,xarray/core/computation.py,failed_edit,S1,True,True,1,17 18 22 89 163 187 197 206,8bd65c1
+CORE016,G_RAW,ct_raw,40,pylint/lint/base_options.py,failed_edit,S1,True,True,1,35 37 38 41 42 49 50,8bd65c1
+CORE017,Q_MASK,ct_qwen_masking,103,reproduce_bug.py,none,,,,0,34 73 87 114 129 133 134,8bd65c1
+CORE018,Q_RAW,ct_qwen_raw,29,astropy/utils/introspection.py,failed_edit,S1,True,True,1,,8bd65c1
+CORE019,Q_MASK,ct_qwen_masking,46,test_symlink.py,none,,,,0,24 26 27 29 30 31 32 33 34 35 36 37 38 39 40 43 61 75,8bd65c1
+CORE020,G_MASK,ct_masking,19,pylint/lint/base_options.py,none,,,,0,11 17,8bd65c1
+CORE021,G_SUM,ct_summary,28,django/db/models/expressions.py,failed_edit,S1,True,True,1,13 20 22 30 31,8bd65c1
+CORE022,G_SUM,ct_summary,96,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 78 79 86 91 94 98 99 106,8bd65c1
+CORE023,G_RAW,ct_raw,13,tests/test_markup.py,failed_edit,S1,True,True,1,12 17,8bd65c1
+CORE024,G_RAW,ct_raw,17,tests/test_markup.py,failed_edit,S1,True,True,1,12 13,8bd65c1
+CORE025,G_SUM,ct_summary,99,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 78 79 86 91 94 96 98 106,8bd65c1
+CORE026,Q_RAW,ct_qwen_raw,39,tox.ini,none,,,,0,22 27 29 31 40 42 50,8bd65c1
+CORE027,Q_RAW,ct_qwen_raw,9,sklearn/model_selection/_validation.py,failed_edit,S1,True,True,1,,8bd65c1
+CORE028,G_SUM,ct_summary,4,sklearn/model_selection/_validation.py,none,,,,0,7,8bd65c1
+CORE029,G_RAW,ct_raw,92,sklearn/decomposition/dict_learning.py,failed_edit,S1,True,True,1,19 27 48 80 81 84 89 91 99 100 105 108 112 113,8bd65c1
+CORE030,G_SUM,ct_summary,98,sympy/utilities/lambdify.py,failed_edit,S1,True,True,1,57 61 71 77 78 79 86 91 94 96 99 106,8bd65c1

@@ -47,6 +47,9 @@ experiments/live-runs/data/a7/
 # The FreshLog code the live jobs unpack is a tar, so it is kept despite *.tar above
 !experiments/live-runs/pipeline/15_systems/freshlog-measurement-8bd65c1-freshlog.tar
 
+# Recorded runs: local outputs of the detector checks
+experiments/recorded-runs/checks/*/out/
+
 # Local clutter
 __pycache__/
 .venv/

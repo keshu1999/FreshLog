@@ -1,0 +1,38 @@
+{
+"ct_masking/pylint-dev__pylint-8898": [
+33,
+0
+],
+"ct_qwen_masking/pylint-dev__pylint-8898": [
+7,
+0
+],
+"ct_qwen_raw/pylint-dev__pylint-8898": [
+13,
+0
+],
+"ct_qwen_raw/sphinx-doc__sphinx-8459": [
+0,
+4
+],
+"ct_raw/pylint-dev__pylint-8898": [
+26,
+0
+],
+"ct_raw/sphinx-doc__sphinx-8459": [
+0,
+1
+],
+"ct_summary/pylint-dev__pylint-8898": [
+223,
+1
+],
+"ct_summary/sphinx-doc__sphinx-8459": [
+0,
+1
+],
+"oh_claude4/pylint-dev__pylint-8898": [
+25,
+0
+]
+}
