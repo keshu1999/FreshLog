@@ -75,6 +75,9 @@ python3 analysis/a7_analysis.py --rows results/pilot/pilot_runs_all.tsv --tasks 
     --logs data/pilot/run2_logs --out out/a7_pilot_logs  # the pilot report, as in results/pilot/a7_pilot_logs.md
 FRESHLOG_V2=../../freshlog/poc/freshlog/v2_as_run.py python3.11 pipeline/15_systems/test_freshlog_hook.py   # the hook, with the v2 the jobs ran
 python3 analysis/false_note_count.py data/a7_runs.tgz   # results/all/false_note_count.txt (see "v2's conflict reply" below)
+python3 analysis/pilot_analysis.py results/pilot/pilot_runs_all.tsv data/pilot/run2_logs   # results/pilot/PILOT_TABLES.md
+python3 analysis/pilot_draw.py <test parquet>   # results/pilot/pilot_tasks.txt (needs pyarrow). The parquet is
+    # data/test-00000-of-00001.parquet of princeton-nlp/SWE-bench_Verified on Hugging Face at revision c104f840
 ```
 
 The regenerated report differs from the stored one only in the script's checksum, the run time, the run tables' combined checksum (it includes their file paths) and the note under the title, which the stored run passed with `--note`.
@@ -107,7 +110,7 @@ v2's conflict reply could say that the quoted text occurs more than once in the 
 |---|---|
 | `plans/` | the frozen analysis plan, with its three amendments |
 | `pipeline/` | the HTCondor job files as they ran (`pipeline/README.md`) |
-| `analysis/` | `a7_analysis.py`, which computes everything the plan fixes, and its tests. `false_note_count.py` counts the conflict reply's wrong-reason sentence. |
+| `analysis/` | `a7_analysis.py`, which computes everything the plan fixes, and its tests. `false_note_count.py` counts the conflict reply's wrong-reason sentence. `pilot_draw.py` drew the pilot's 10 tasks and `pilot_analysis.py` writes its tables. |
 | `results/all/` | the analysis of all 500 tasks: the report, one row per run, and the note's count |
 | `results/half_A/` | the early analysis of the first 250 tasks |
 | `results/pilot/` | the pilot's run tables, its summary and the analysis script's two reports on it |

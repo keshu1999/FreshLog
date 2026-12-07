@@ -124,7 +124,7 @@ python3 tools/poc_subgroups.py out/samples.csv results/v1/build_status.jsonl   #
 bash tests/run_all.sh                                               # the job scripts, offline (about 2 min)
 ```
 
-Rescoring the raw answers and rebuilding the inputs need the two release assets of this repository: `decision-points-v1-inputs.tgz` (109 MB, the Step 5 build output) and `decision-points-v2-inputs.tgz` (26 MB, the v2 run's requests). Download them into `experiments/decision-points/`. Their checksums are in `data/SHA256SUMS`.
+Rescoring the raw answers and rebuilding the inputs need the two release assets of this repository: `decision-points-v1-inputs.tgz` (109 MB, the Step 5 build output) and `decision-points-v2-inputs.tgz` (26 MB, the v2 run's requests). Download them from the release [`decision-points-data`](https://github.com/keshu1999/FreshLog/releases/tag/decision-points-data) into `experiments/decision-points/`. Their checksums are in `data/SHA256SUMS`.
 
 ```bash
 mkdir -p out data/v1_inputs
