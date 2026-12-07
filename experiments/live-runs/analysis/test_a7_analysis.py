@@ -181,6 +181,17 @@ def hook_log(system, iid, log_path):
         sys.path.remove(SYSTEMS_DIR)
 
 
+def _canon(node):
+    """A text form of a syntax tree: node names and their non-empty fields. It is the same on Python 3.9 to 3.14.
+    ast.dump's own text is not, because Python 3.13 began to leave out empty fields."""
+    if isinstance(node, ast.AST):
+        parts = [f"{k}={_canon(v)}" for k, v in ast.iter_fields(node) if v is not None and v != []]
+        return f"{type(node).__name__}({', '.join(parts)})"
+    if isinstance(node, list):
+        return "[" + ", ".join(_canon(x) for x in node) + "]"
+    return repr(node)
+
+
 def v2_code_sha256(path):
     """sha256 of v2.py's syntax tree without docstrings: the same for the A7 jobs' copy and this repository's v2_as_run.py."""
     tree = ast.parse(open(path, encoding="utf-8").read())
@@ -189,13 +200,14 @@ def v2_code_sha256(path):
         if (isinstance(body, list) and body and isinstance(body[0], ast.Expr)
                 and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str)):
             node.body = body[1:] or [ast.Pass()]
-    return hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
+    return hashlib.sha256(_canon(tree).encode()).hexdigest()
 
 
 # The A7 jobs ran v2.py with sha256 A.V2_SHA256. This repository's v2_as_run.py differs from it only in docstrings and
 # comments, so the logs below are written and checked with this file's own hash, once its code is shown to be the same.
+# V2_CODE_SHA256 was taken from the jobs' v2.py, and Python 3.9, 3.12 and 3.14 give the same value.
 # (v2.py itself has one fix since the runs, in the conflict reply, so its code hash differs.)
-V2_CODE_SHA256 = "ade72740de250d0bf5c53cafee6799a3fce5e76eb4e23caeb42afb9e38e980c0"
+V2_CODE_SHA256 = "8aeb6e787d007dd569c8d3669fa6f1d1f057b887f552bb2eb5d6bab7bd435065"
 
 
 def test_logs_from_real_hook():
