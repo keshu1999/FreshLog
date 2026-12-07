@@ -15,7 +15,7 @@ No dataset rows are copied here. SWE-Gym states no license, so this repository h
 
 `code/oh_adapter.py` turns the parquet rows into the detector's OpenHands input and runs the detector without changing it. It has four steps: `select` picks the runs, `convert` writes one message list per run, `run` calls the detector, and `check` counts parse failures and confirms that every valid `str_replace_editor` call became an edit event.
 
-SWE-Gym's recordings reuse tool-call ids, and pairing replies by id gave some calls another step's reply. The adapter pairs each call with its own reply, in order. The detector's own OpenHands parser pairs by id. The 500 OpenHands runs in `../recorded-runs/` have unique ids, so they are not affected.
+SWE-Gym's recordings reuse tool-call ids, and pairing replies by id gave some calls another step's reply. The adapter gives each call its own reply, in order, before the detector runs. The results here were produced with the detector at version 8bd65c1, whose OpenHands parser paired replies by id. A later fix makes the parser pair each call with the reply that follows it, the same rule as the adapter's. These runs were not re-run with the fixed parser.
 
 The runs were done as CPU jobs on an HTCondor cluster. The same steps on one computer, for SWE-rebench (for SWE-Gym, use `--dataset swegym_oh` and leave out `--stratified 5000 --seed 0`):
 

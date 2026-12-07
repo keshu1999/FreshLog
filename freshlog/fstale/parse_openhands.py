@@ -20,19 +20,44 @@ def _text(content) -> str:
     return ""
 
 
+def _pair_replies(msgs):
+    """{(message index, call index): reply text}. Each call gets the reply that follows it, not the last reply anywhere
+    with its tool_call_id: some runs (SWE-Gym) reuse ids, and a dict keyed by id gave every such call the last reply.
+    The tool messages after an assistant message, up to the next assistant message, answer its calls. Within that
+    block a call takes the first unused reply with its own id, else the first unused reply."""
+    out = {}
+    for k, m in enumerate(msgs):
+        calls = m.get("tool_calls") or [] if m.get("role") == "assistant" else []
+        if not calls:
+            continue
+        block = []
+        for m2 in msgs[k + 1:]:
+            if m2.get("role") == "assistant":
+                break
+            if m2.get("role") == "tool":
+                block.append([m2.get("tool_call_id"), _text(m2.get("content")), False])
+        for j, tc in enumerate(calls):
+            r = next((b for b in block if not b[2] and b[0] == tc.get("id")), None) or \
+                next((b for b in block if not b[2]), None)
+            if r is not None:
+                r[2] = True
+                out[(k, j)] = r[1]
+    return out
+
+
 def parse(path: str, mask=None):
     with open(path) as fh:
         msgs = json.load(fh)
-    results = {m.get("tool_call_id"): _text(m.get("content")) for m in msgs if m.get("role") == "tool"}
+    replies = _pair_replies(msgs)
     events, known = [], set()
     i = 0
-    for m in msgs:
+    for k, m in enumerate(msgs):
         if m.get("role") != "assistant":
             continue
-        for tc in m.get("tool_calls") or []:
+        for j, tc in enumerate(m.get("tool_calls") or []):
             fn = (tc.get("function") or {}).get("name", "")
             raw = (tc.get("function") or {}).get("arguments") or "{}"
-            obs = results.get(tc.get("id"), "")
+            obs = replies.get((k, j), "")
             ev = {"step": i, "action": "", "obs": obs, "obs_tokens": ntokens(obs), "kind": "other",
                   "cmd": fn, "file": None, "view": None, "edit": None, "shell": None,
                   "history": False, "parse_error": None}
@@ -56,8 +81,8 @@ def parse(path: str, mask=None):
                     if sub == "str_replace":
                         ev["action"] += f" --old_str {args.get('old_str', '')!r} --new_str {args.get('new_str', '')!r}"
                     ev["history"] = sub == "undo_edit"
-                else:
-                    ev["parse_error"] = f"unknown str_replace_editor subcommand {sub}"
+                else:   # keep a "bad arguments json" error: with no arguments there is no subcommand
+                    ev["parse_error"] = ev["parse_error"] or f"unknown str_replace_editor subcommand {sub}"
             elif fn in ("execute_bash", "bash"):
                 cmd = args.get("command", "")
                 ev["action"] = cmd

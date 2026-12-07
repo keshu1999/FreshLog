@@ -134,7 +134,8 @@ def test_detector_flags_a_duplicate_in_openhands_format():
 
 
 def test_reused_call_ids_get_their_own_reply():
-    # SWE-Gym reuses tool_call ids; fstale matches replies by id, so without the fix call 2 would get call 3's reply
+    # SWE-Gym reuses tool_call ids. The detector the experiments ran (8bd65c1) matched replies by id, so without unique
+    # ids call 2 got call 3's reply
     m = traj()   # view (ok), edit (ok), stale repeat (fails)
     for x in m:
         if x.get("tool_calls"):
@@ -154,7 +155,9 @@ def test_reused_call_ids_get_their_own_reply():
         json.dump(fixed, open(f"{tmp}/good.json", "w"))
         bad = [e["edit"]["status"] for e in parse(f"{tmp}/bad.json")[0] if e["edit"]]
         good = [e["edit"]["status"] for e in parse(f"{tmp}/good.json")[0] if e["edit"]]
-    assert bad == ["error", "error"] and good == ["ok", "not_found"], (bad, good)
+    # At 8bd65c1 the raw file gave ["error", "error"]. The parser now pairs each call with the reply that follows it,
+    # so both files parse the same.
+    assert good == ["ok", "not_found"] and bad == good, (bad, good)
     unchanged = traj()
     assert oh_adapter.unique_call_ids(json.loads(json.dumps(unchanged))) == unchanged   # unique ids: untouched
 
@@ -168,8 +171,8 @@ def test_check_separates_model_errors_from_parser_errors():
         json.dump(m, open(f"{raw}/t.json", "w"))
         rc = oh_adapter.main(["check", "--raw", raw, "--out", f"{tmp}/check.json"])
         ck = json.load(open(f"{tmp}/check.json"))
-        # broken JSON from the model: kept by the parser as event "sre_" (its bad-json error is overwritten); the
-        # check counts it as the model's invalid call, not a parser failure
+        # broken JSON from the model: kept by the parser as event "sre_" with a parse error; the check counts it as
+        # the model's invalid call, not a parser failure
         assert ck["parse_rate"] == 1.0 and ck["sre_calls_unmapped"] == [], ck
         assert ck["sre_calls_invalid_by_model"] == 1 and ck["sre_events_by_subcommand"].get("sre_") == 1, ck
         assert rc == 0

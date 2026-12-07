@@ -174,6 +174,20 @@ def _oh_case():
     ]
 
 
+def _oh_reused_ids():
+    """The same run as _oh_case, but every call has the id "dup" (as in SWE-Gym). Each call must get its own reply:
+    with replies keyed by id, the step-1 edit got step 2's error and the S1 at step 2 was lost."""
+    msgs = _oh_case()
+    for m in msgs:
+        for tc in m.get("tool_calls") or []:
+            tc["id"] = "dup"
+        if m.get("role") == "tool":
+            m["tool_call_id"] = "dup"
+    bad = {"role": "assistant", "content": [], "tool_calls": [
+        {"id": "dup", "type": "function", "function": {"name": "str_replace_editor", "arguments": "{not json"}}]}
+    return msgs + [bad, {"role": "tool", "tool_call_id": "dup", "content": "ERROR: bad arguments"}]
+
+
 def _visibility_checks():
     errs = []
     ov, av, _ = make_visibility({"type": "last_n_observations", "n": 10})
@@ -210,10 +224,20 @@ def main():
     ok = got["S1"] == 1
     failed += not ok
     print(f"  {'PASS' if ok else 'FAIL'}  {'openhands_format':36s} OpenHands tool-call format: re-applied str_replace (S1)")
+    path = os.path.join(FIX, "openhands_reused_ids.json")
+    with open(path, "w") as fh:
+        json.dump(_oh_reused_ids(), fh, indent=1)
+    events, meta = parse_oh(path)
+    got = detect(events, meta, "oh_dup", "selftest")["summary"]
+    status = [e["edit"]["status"] for e in events if e["edit"]]
+    ok = got["S1"] == 1 and status == ["ok", "not_found"] and events[-1]["parse_error"].startswith("bad arguments json")
+    failed += not ok
+    print(f"  {'PASS' if ok else 'FAIL'}  {'openhands_reused_ids':36s} OpenHands run reusing one tool_call_id: each call "
+          f"gets its own reply; bad JSON keeps its error")
     for e in _visibility_checks():
         failed += 1
         print(f"  FAIL  {e}")
     if not _visibility_checks():
         print(f"  PASS  {'visibility_rules':36s} masking/summary visibility match the SWE-agent source")
-    print(f"\n{'ALL PASSED' if not failed else f'{failed} FAILED'} ({len(CASES) + 2} checks)")
+    print(f"\n{'ALL PASSED' if not failed else f'{failed} FAILED'} ({len(CASES) + 3} checks)")
     return failed

@@ -67,11 +67,13 @@ def decode_messages(v):
 def unique_call_ids(msgs):
     """Give every tool call an id used once in the run, and the same id to the reply that answers it.
 
-    fstale.parse_openhands matches replies to calls by tool_call_id through a dict, so when a run reuses an id
-    the later reply wins for every call with that id. SWE-Gym does this: R0 found 49 of 75 runs with reused ids
-    and 93 calls (63 str_replace_editor) that got another step's reply. The reply that answers a call is the first
-    unused tool message with its id after the call and before the next assistant message. Unique ids are kept as
-    they are; a call with no reply keeps its id (the parser then sees no reply, as before)."""
+    fstale.parse_openhands at 8bd65c1, which the experiments ran, matched replies to calls by tool_call_id through a
+    dict, so when a run reused an id the later reply won for every call with that id. SWE-Gym does this: R0 found 49
+    of 75 runs with reused ids and 93 calls (63 str_replace_editor) that got another step's reply. The parser now
+    pairs each call with the reply that follows it, so this step matters only for the version the experiments ran.
+    The reply that answers a call is the first unused tool message with its id after the call and before the next
+    assistant message. Unique ids are kept as they are; a call with no reply keeps its id (the parser then sees no
+    reply, as before)."""
     uses = Counter(tc.get("id") for m in msgs if m.get("role") == "assistant" for tc in m.get("tool_calls") or [])
     if all(n == 1 for n in uses.values()):
         return msgs
@@ -295,8 +297,8 @@ def cmd_check(a):
         ev_sre = [e for e in events if e["cmd"].startswith("sre_")]
         for e in ev_sre:
             sub[e["cmd"]] += 1
-        # mapped = a known subcommand with no parse error. Broken JSON arguments give cmd "sre_" and the parser
-        # overwrites its "bad arguments json" error with "unknown str_replace_editor subcommand" (fstale @ 8bd65c1)
+        # mapped = a known subcommand with no parse error. Broken JSON arguments give cmd "sre_" and a parse error
+        # (at 8bd65c1 the parser overwrote its "bad arguments json" error with "unknown str_replace_editor subcommand")
         ev_ok = [e for e in ev_sre if e["cmd"][4:] in SRE_SUBS and not e["parse_error"]]
         for e in events:
             if e["parse_error"]:

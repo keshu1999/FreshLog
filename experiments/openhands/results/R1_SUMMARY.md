@@ -1,6 +1,6 @@
 # OpenHands recorded runs: detector flags
 
-The detector is `../../freshlog/fstale/` at version 8bd65c1, run through `code/oh_adapter.py`. **These are flags, not validated prevalence.** The blind check in `../README.md` gives their precision. Tentative `S3?` flags are shown apart and left out of every other number. Context visibility assumes the model saw the full recorded history, because these recordings hold no condensation summaries.
+The detector is `../../freshlog/fstale/` at version 8bd65c1, before the parser fix described in `../README.md`, run through `code/oh_adapter.py`. **These are flags, not validated prevalence.** The blind check in `../README.md` gives their precision. Tentative `S3?` flags are shown apart and left out of every other number. Context visibility assumes the model saw the full recorded history, because these recordings hold no condensation summaries.
 
 | | SWE-rebench | SWE-Gym, all | SWE-Gym, GPT-4o | SWE-Gym, Claude 3.5 Sonnet |
 |---|---|---|---|---|
