@@ -2,17 +2,17 @@
 
 Tool-using agents act on what they last saw: a file they viewed, a record they read. When that state changes underneath them, through their own edits, a script or another user, they can act on an outdated view. FreshLog keeps a versioned, lossless log of what the agent observed and of what changed since, so that an action based on an outdated view can be detected and answered with exactly what changed.
 
-This repository holds FreshLog's code and the experiments behind the paper *FreshLog: Freshness-Aware Lossless Context Archives for Long-Horizon Tool-Using Agents*. It is being assembled one finished part at a time.
+This repository holds FreshLog's code and the experiments behind the paper *FreshLog: Freshness-Aware Lossless Context Archives for Long-Horizon Tool-Using Agents*.
 
-| Part | Folder | Status |
-|---|---|---|
-| Refusing writes based on outdated reads, on LOCA-bench's mock services | [`experiments/loca/`](experiments/loca/) | added |
-| The FreshLog engine (v1 and v2) and the stale-edit detector | [`freshlog/`](freshlog/) | added |
-| Recorded SWE-agent and OpenHands runs: how often agents act on outdated views | [`experiments/recorded-runs/`](experiments/recorded-runs/), [`experiments/openhands/`](experiments/openhands/) | added, with blind checks of the detector on both frameworks. Still to come: the OpenHands replay test |
-| Decision points: replaying stale moments with and without FreshLog | [`experiments/decision-points/`](experiments/decision-points/) | added |
-| Live SWE-agent runs with FreshLog v2 | [`experiments/live-runs/`](experiments/live-runs/) | added, with results for all 500 tasks |
+| Part | Folder |
+|---|---|
+| Refusing writes based on outdated reads, on LOCA-bench's mock services | [`experiments/loca/`](experiments/loca/) |
+| The FreshLog engine (v1 and v2) and the stale-edit detector | [`freshlog/`](freshlog/) |
+| Recorded SWE-agent and OpenHands runs: how often agents act on outdated views, with blind checks of the detector on both frameworks | [`experiments/recorded-runs/`](experiments/recorded-runs/), [`experiments/openhands/`](experiments/openhands/) |
+| Decision points: replaying stale moments with and without FreshLog, on SWE-agent and on OpenHands | [`experiments/decision-points/`](experiments/decision-points/), [`experiments/openhands/`](experiments/openhands/) |
+| Live SWE-agent runs with FreshLog v2 on all 500 tasks | [`experiments/live-runs/`](experiments/live-runs/) |
 
-## Results so far
+## Results
 
 **LOCA-bench** ([`experiments/loca/`](experiments/loca/), Qwen3-32B, one task, pre-registered and replicated). Another user changes a product right after the agent reads it. Over all 30 units, the agent's write based on the old data landed for:
 
@@ -26,7 +26,7 @@ In the pre-registered replication (15 new units), B4 − B0 was −35.9 points [
 
 **Recorded runs** ([`experiments/recorded-runs/`](experiments/recorded-runs/), 3,100 public runs from seven configurations). In the 2,500 recorded SWE-agent runs of *The Complexity Trap*, about one run in four has a stale flag: 14.0% to 36.8% of runs per configuration. In 98.3% to 99.8% of these flags the current content was still in the agent's context when it acted on the old one. In a blind review of 30 SWE-agent cases, all 20 of the detector's flags were stale reliance. It missed 3 stale cases, hidden by a Python warning at the start of the tool replies in one task.
 
-**OpenHands** ([`experiments/openhands/`](experiments/openhands/), the same detector on a second framework). Flags are rarer: 60 of 5,000 sampled SWE-rebench runs (1.2%) and 243 of 6,055 SWE-Gym runs (4.0%). In a blind check, failed-edit flags were stale in 30 of 30 cases on SWE-Gym [89.3%, 100%] and 27 of 30 on SWE-rebench [79.4%, 95.5%]. Duplicate flags were not stale (0 of 22), so they are reported apart.
+**OpenHands** ([`experiments/openhands/`](experiments/openhands/), the same detector on a second framework). Flags are rarer: 60 of 5,000 sampled SWE-rebench runs (1.2%) and 243 of 6,055 SWE-Gym runs (4.0%). In a blind check, failed-edit flags were stale in 30 of 30 cases on SWE-Gym [89.3%, 100%] and 27 of 30 on SWE-rebench [79.4%, 95.5%]. Duplicate flags were not stale (0 of 22), so they are reported apart. At 445 of these stale moments, replayed single decisions show the opposite of the SWE-agent result below: right after a failed stale edit, FreshLog v1's edit check changed stale repeats by −9.6 points [−11.5, −7.7] compared with OpenHands' own error, and v2's reply by −8.9 [−11.6, −6.4].
 
 **Decision points** ([`experiments/decision-points/`](experiments/decision-points/), Qwen3-32B answering at 574 recorded stale moments from SWE-agent runs). Right after a failed stale edit, FreshLog v1's edit check raised stale repeats compared with the recorded error, by +3.3 points [+2.1, +4.5]. FreshLog v2's reply showed no clear change in stale repeats (+0.4 points [−0.8, +1.6]). It cut re-checks from 83.3% to 12.5% of answers and raised moving on, for example running a test, from 6.2% to 50.2%. Before the stale edit, adding the current lines of the changed region changed stale repeats by −2.7 points [−3.9, −1.4] at 1.6% more prompt tokens, while FreshLog's stale labels changed them by −0.9 [−2.0, +0.1]. Each result is one decision, not a whole run.
 
@@ -42,14 +42,14 @@ Each part has tests that run on a laptop, with no GPU, container or dataset. The
 | FreshLog engine | `freshlog/` | `.venv/bin/python -m poc.tests.<name>` for `test_v2`, `test_winsim`, `test_score` and `test_rollout`, and `test_engine` with pytest | 17, 21, 5, 8 and 2 |
 | Decision points | `experiments/decision-points/` | `bash tests/run_all.sh` (about 2 minutes, with one small download) | 103 |
 | Live runs | `experiments/live-runs/` | `python3 analysis/test_a7_analysis.py`, then the hook test in that folder's README | 5 and 9 |
-| OpenHands adapter | `experiments/openhands/` | `python3 code/tests/test_oh_adapter.py` (needs `pyarrow`) | 6 |
+| OpenHands adapter and replay | `experiments/openhands/` | `python3 code/tests/test_oh_adapter.py` (needs `pyarrow`), then `test_oh_rebuild.py`, `test_score_openhands.py` and `test_v2_condition.py` in the same folder | 6, 5, 7 and 9 |
 | LOCA-bench relay | `experiments/loca/` | `python3 relay/test_relay.py` and `python3 relay/test_score_relay.py` | 9 and 3 |
 
 The checks of the detector on SWE-agent runs re-run it on the downloaded recorded runs. [`experiments/recorded-runs/`](experiments/recorded-runs/) gives their commands.
 
 ## Fixes after the experiments
 
-The experiments ran a version of FreshLog v2 whose conflict reply could give a wrong reason. After refusing a merge for safety, it said that the quoted text occurs more than once in the old version, even when it occurs once. [`v2.py`](freshlog/poc/freshlog/v2.py) now gives that reason only when it is true, on a line of its own. Nothing else changes: rebuilt with the fixed file, the decision-point v2 run's inputs differ only in the 36 replies that carried the sentence, which was false in 34 of them. The version the experiments ran is kept as [`v2_as_run.py`](freshlog/poc/freshlog/v2_as_run.py), and their scripts and checks use it, so every result here reproduces. The READMEs of [`experiments/decision-points/`](experiments/decision-points/) and [`experiments/live-runs/`](experiments/live-runs/) give the counts.
+The experiments ran a version of FreshLog v2 whose conflict reply could give a wrong reason. After refusing a merge for safety, it said that the quoted text occurs more than once in the old version, even when it occurs once. [`v2.py`](freshlog/poc/freshlog/v2.py) now gives that reason only when it is true, on a line of its own. Nothing else changes: rebuilt with the fixed file, the decision-point v2 run's inputs differ only in the 36 replies that carried the sentence, which was false in 34 of them. The version the experiments ran is kept as [`v2_as_run.py`](freshlog/poc/freshlog/v2_as_run.py), and their scripts and checks use it, so every result here reproduces. The READMEs of [`experiments/decision-points/`](experiments/decision-points/), [`experiments/live-runs/`](experiments/live-runs/) and [`experiments/openhands/`](experiments/openhands/) give the counts.
 
 The detector's OpenHands parser used to pair each tool reply with its call by id, which gives some calls the wrong reply when a recording reuses ids. It now pairs each call with the reply that follows it. The 3,100-run table does not change, because its 500 OpenHands runs have unique ids. The OpenHands study gave every call its own id before it ran the detector, so the old pairing did not affect it either ([`experiments/openhands/`](experiments/openhands/)).
 

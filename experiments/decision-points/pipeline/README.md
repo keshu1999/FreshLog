@@ -21,7 +21,7 @@ From `experiments/decision-points/`:
 | 2 | `02_model/model.sub` | Downloads Qwen3-32B at the pinned revision, checks every file against `qwen3_32b_manifest.tsv` and packs it into one tar, which HTCondor copies to /staging. `verify.sub` re-checks that tar later. | 30-90 min |
 | 3 | `03_probe/probe.sub` | What a GPU machine allows: Apptainer, overlays, internet, the GPU. | 5-15 min |
 | 4a | `04_smoke/preflight.sub` | vLLM start-up check on the real container with random weights. | 5-10 min |
-| 4 | `04_smoke/smoke.sub` | vLLM with Qwen3-32B and three recorded requests, once with the recorded setup's flags (Phase A) and once with the settings both runs used (Phase B). In our runs the first request of a run took 0.6 to 1.8 s with thinking off and 12 to 18 s with thinking on, a mid-run request 3.1 s and a long one 24 s. | 40-75 min |
+| 4 | `04_smoke/smoke.sub` | vLLM with Qwen3-32B and three recorded requests, once with the recorded setup's flags (Phase A) and once with the settings both runs used (Phase B). | 40-75 min |
 | 5 | `05_poc/build.sub` | CPU job: downloads the 2,500 recorded runs, finds the stale moments, rebuilds every request and file with the FreshLog code at commit 33dd8b3 (`freshlog-measurement-33dd8b3.tar` plus `patches/`), and returns `poc_inputs.tgz`. | about 5 h |
 | 6a | `06_poc_sample/pilot.sub` | One shard of 96 on the real sampler, to measure speed and set `NSHARDS`. | 30-60 min |
 | 6 | `06_poc_sample/sample.sub` | The v1 run: 10 conditions x 50 answers per moment, 8 shards. | about 2 h each |

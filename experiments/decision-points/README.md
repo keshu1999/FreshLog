@@ -146,7 +146,7 @@ python3 tools/repro_check.py <pilot_raw.tgz unpacked>/raw <poc_raw_1..8.tgz unpa
 
 Each of these was rerun for this repository, and each output matched the stored one exactly. The report, the tables, all 292,300 and 34,440 scored rows, the v2 inputs (1,723 of 1,723 files) and the class counts (339, 58 and 177) all matched. With `--v2 fixed`, 36 of the 1,723 files differ, all of them V2 requests that carried the sentence. The pilot and the full run gave the same final action for 3,079 of 3,500 answers with the same seeds (88.0%). The differences come from batch-dependent GPU arithmetic.
 
-Outputs go to `out/`, which git ignores. Running the jobs again needs a GPU cluster: `pipeline/README.md`.
+Outputs go to `out/`, which git ignores. Running the jobs again needs a GPU cluster: `pipeline/README.md`. In the smoke tests (its step 4), the first request of a run took 0.6 to 1.8 s with thinking off and 12 to 18 s with thinking on, a mid-run request 3.1 s and a long one 24 s.
 
 ## Layout
 

@@ -1,6 +1,6 @@
 # OpenHands: the same detector on a second agent framework
 
-The SWE-agent experiments (`../decision-points/`, `../live-runs/`) use one agent framework. This part runs FreshLog's stale-edit detector (`../../freshlog/fstale/`) on recorded runs of **OpenHands**, a different framework with a different edit tool. OpenHands' `str_replace_editor` needs the quoted text to match exactly and only once, so an edit can also fail because of whitespace, a quote that occurs twice, or text the agent never saw. None of these is staleness, and the audit below separates them.
+The SWE-agent experiments (`../decision-points/`, `../live-runs/`) use one agent framework. This part runs FreshLog's stale-edit detector (`../../freshlog/fstale/`) on recorded runs of **OpenHands**, a different framework with a different edit tool, and repeats the decision-point test at the stale moments it finds. OpenHands' `str_replace_editor` needs the quoted text to match exactly and only once, so an edit can also fail because of whitespace, a quote that occurs twice, or text the agent never saw. None of these is staleness, and the audit below separates them.
 
 ## Datasets
 
@@ -58,6 +58,55 @@ One of us labelled 152 cases (67 from SWE-rebench, 85 from SWE-Gym) without seei
 - The duplicate flags were not stale: in every case the agent had seen the text it repeated. So duplicates are reported apart from stale edits.
 - The case pages are not published.
 
-## Next
+## Replay test
 
-A replay test at 445 of these stale moments, with FreshLog's replies against OpenHands' own error, runs next. Its plan was fixed before the run, and its results will be added here.
+At 445 of the flagged moments, failed stale edits that the build could rebuild exactly, Qwen3-32B answered 30 times under each of eight conditions: 104,940 answers. This repeats the decision-point test of the SWE-agent runs (`../decision-points/`) on a second framework. The plan was fixed before any answer existed: `plans/ANALYSIS_PLAN_REPLAY.md`, with four amendments, all written before the run.
+
+| Condition | What Qwen sees |
+|---|---|
+| A0 | the recorded prompt before the stale edit |
+| A1 | A0 + the 25 current lines around the file's last change |
+| A2 | A0 + FreshLog's STALE labels on outdated views of the file |
+| A4 | A0 + the whole current file |
+| B0 | A0 + the stale edit and OpenHands' recorded error |
+| B1 | B0 with the error replaced by FreshLog's edit check (its warning, in OpenHands' wording) |
+| B2 | B0 + the whole current file |
+| V2 | B0 with only the editor's message replaced by FreshLog v2's reply |
+
+The plan judges each contrast on its 95% task-level interval. A contrast helps if the interval lies below 0, harms if it lies above 0, makes no change if it lies within 1 point of 0, and is otherwise inconclusive. Each dataset comes first, because SWE-Gym holds 396 of the 445 moments.
+
+| Change in stale repeats (points) | SWE-rebench, 49 moments | SWE-Gym, 396 moments | All, 445 moments |
+|---|---|---|---|
+| A1 − A0 (primary) | −1.6 [−3.8, 0.0], inconclusive | −4.6 [−7.0, −2.3], helps | −4.3 [−6.4, −2.2], helps |
+| B1 − B0 (primary) | −12.1 [−16.3, −8.0], helps | −9.2 [−11.3, −7.2], helps | −9.6 [−11.5, −7.7], helps |
+| V2 − B0 | −6.2 [−12.7, +0.3], inconclusive | −9.3 [−12.1, −6.5], helps | −8.9 [−11.6, −6.4], helps |
+| V2 − B1 | +5.9 [+0.4, +11.6], harms | 0.0 [−2.8, +2.7], inconclusive | +0.6 [−1.9, +3.2], inconclusive |
+
+- After the failed edit, FreshLog's warning (B1) lowered stale repeats on both datasets. On SWE-agent the same warning raised them by 3.3 points. After OpenHands' error Qwen repeated the stale edit in 22.1% of answers and re-checked the file in 29.4%, against 3.4% and 83.5% after SWE-agent's.
+- v2's reply lowered stale repeats by 8.9 points against the recorded error, where check A5's per-verdict results predicted about +2.0 for OpenHands' mix of verdicts. It cut re-checks by 26.9 points and raised moving on, for example running a test, from 7.9% to 36.9% of answers. "Already applied" did best (−16.0 points at 144 moments). After the 31 proposed merges, v2's reply had more stale repeats than the warning (+9.9).
+- 33 of the 445 V2 replies carry v2's false conflict note (`../../README.md`, "Fixes after the experiments"). Without them, V2 − B0 is −9.7 [−12.4, −7.0].
+- Each result is one decision, on a history recorded by another model, at flagged moments whose audited precision is 90% (SWE-rebench) and 100% (SWE-Gym). A current-anchor edit is not checked for correctness.
+
+`results/replay/RESULTS.md` has every table, the secondary metrics, the cross-fitted subgroup, the sensitivity lines and the deviations from the plan.
+
+### The replay's code
+
+| File | What it does |
+|---|---|
+| `code/build_moments.py` | `prepare` picks the flagged moments from the detector's results. `build`, a CPU job, fetches each task's base commit, rebuilds the target file and writes every condition's request |
+| `code/oh_rebuild.py` | replays a run's recorded editor commands on the base file and checks the rebuild against every recorded view and edit outcome |
+| `code/oh_conditions.py` | the eight conditions, phrased for OpenHands' editor. V2 loads `../../freshlog/poc/freshlog/v2_as_run.py` and checks that its code is the code the replay ran |
+| `code/score_openhands.py` | the scorer: the six classes of the SWE-agent decision points, mapped to OpenHands' tools |
+| `code/extra_secondary.py` | the secondary metrics that `decision_points` does not print |
+
+The build ran as an HTCondor CPU job and needs network access (Hugging Face for task metadata, GitHub for the repositories). Sampling ran as 8 GPU jobs with the decision-points sampler (`../decision-points/pipeline/06_poc_sample/`), 30 answers per moment and condition. Scoring and analysis use `../decision-points/analysis/score_samples.py` and `analysis_v2`, with the commands in section 8 of the plan. On the scored answers these commands give the tables in `results/replay/`, which was checked again for this repository on `DP_all.md`, `DP_v2_by_verdict.md` and `DP_extra_secondary.md`. The copies here differ from the ones that ran only in docstrings, comments, messages and paths, and in how V2 finds and checks `v2_as_run.py`.
+
+Not published: the cases file, the requests, the raw and scored answers (they quote SWE-Gym code, which has no license), the scorer's 30 hand labels (they quote recorded third-party runs), the hand-check sheets and the job logs.
+
+The tests run on small synthetic files. The detector's parser needs PyYAML, which `../../freshlog/setup.sh` installs:
+
+```bash
+python3 code/tests/test_oh_rebuild.py        # 5 tests, with a local git repository
+python3 code/tests/test_score_openhands.py   # 7 tests, and the hand-label test skips itself without its fixture
+python3 code/tests/test_v2_condition.py      # 9 tests
+```
