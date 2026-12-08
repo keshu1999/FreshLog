@@ -155,7 +155,7 @@ Outputs go to `out/`, which git ignores. Running the jobs again needs a GPU clus
 | `pipeline/` | the job files, numbered by step. Step 5 uses the FreshLog code snapshot `05_poc/freshlog-measurement-33dd8b3.tar` plus `05_poc/patches/`. |
 | `tests/` | offline tests of the job scripts (fake vLLM, mock server, a submit-file linter) |
 | `tools/` | site settings, version stamp, model manifest, the v1 report (`poc_report.py`), subgroups, build statistics |
-| `analysis/` | scoring (`score_samples.py`), the decision-point analysis (`analysis_v2/`), and the v2 run's scripts |
+| `analysis/` | scoring (`score_samples.py`), the decision-point analysis (`analysis_v2/`), and the v2 run's scripts. `analysis_v2/audit_estimates.py` and `coverage_sim.py` serve the OpenHands audit (`../openhands/plans/AUDIT_PROTOCOL.md`) |
 | `plans/` | the v2 run's analysis plan, frozen before the run |
 | `results/v1/`, `results/v2/` | stored outputs, including the scored answers (`samples*.csv.gz`) |
 | `data/v1/`, `data/v2/` | raw answers as the jobs returned them (8 shards and the pilot for v1, 2 shards for v2) |

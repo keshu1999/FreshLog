@@ -47,6 +47,27 @@ Each part has tests that run on a laptop, with no GPU, container or dataset. The
 
 The checks of the detector on SWE-agent runs re-run it on the downloaded recorded runs. [`experiments/recorded-runs/`](experiments/recorded-runs/) gives their commands.
 
+## What you can rerun, and what it needs
+
+| What | Needs | Where |
+|---|---|---|
+| Every test | a laptop with Python 3.11 or newer and PyYAML, plus pyarrow for the OpenHands adapter's test | "Run the tests" above |
+| The tables and figures from the stored outputs | a laptop | each experiment's README. The OpenHands audit and replay are published as aggregates, so they cannot be recomputed from this repository |
+| The 3,100-run table | a laptop and about 3 GB of downloads (20 GB unpacked), checked against `experiments/recorded-runs/data/SHA256SUMS` | [`experiments/recorded-runs/`](experiments/recorded-runs/) |
+| The OpenHands flag counts | a laptop and the two datasets from Hugging Face | [`experiments/openhands/`](experiments/openhands/) |
+| The GPU runs again | a GPU machine or cluster, as below | each experiment's `pipeline/` or `htcondor/` folder |
+
+All GPU jobs ran on the HTCondor pool of the Center for High Throughput Computing (CHTC) at the University of Wisconsin–Madison, each on one NVIDIA H200 GPU (141 GB) and inside Apptainer containers. Qwen3-32B was served in bf16 by vLLM 0.8.5.post1, with a context of 122,880 tokens.
+
+| Experiment | GPU jobs | Each job asked for |
+|---|---|---|
+| Decision points on SWE-agent | 8 jobs of about 2 hours each (the warnings and re-reading), and 2 of about 1 hour (the verdict reply) | one GPU with at least 120,000 MB, 8 CPUs, 96 GB of memory, 160 GB of disk |
+| Live SWE-agent runs | 500 jobs, one per task: one GPU serves the task's three runs side by side, each run limited to 2 hours | one such GPU, 12 CPUs, 128 GB of memory, 220 GB of disk |
+| OpenHands replay | 8 jobs, about 13.5 GPU-hours in all | as for the decision points |
+| LOCA-Bench | 9 jobs: 6 repeats, a smoke test and two probes | one such GPU, 8 CPUs, 96 GB of memory, 180 GB of disk |
+
+The detector, the analyses and the builds of each experiment's inputs need only CPUs. To run the GPU jobs elsewhere you need Linux, an NVIDIA GPU with that much memory, Apptainer, and internet access for the builds and the model download. The job files are HTCondor submit files, and [`experiments/loca/README.md`](experiments/loca/README.md) shows the same scripts on a single machine.
+
 ## Fixes after the experiments
 
 The experiments ran a version of FreshLog v2 whose conflict reply could give a wrong reason. After refusing a merge for safety, it said that the quoted text occurs more than once in the old version, even when it occurs once. [`v2.py`](freshlog/poc/freshlog/v2.py) now gives that reason only when it is true, on a line of its own. Nothing else changes: rebuilt with the fixed file, the decision-point v2 run's inputs differ only in the 36 replies that carried the sentence, which was false in 34 of them. The version the experiments ran is kept as [`v2_as_run.py`](freshlog/poc/freshlog/v2_as_run.py), and their scripts and checks use it, so every result here reproduces. The READMEs of [`experiments/decision-points/`](experiments/decision-points/), [`experiments/live-runs/`](experiments/live-runs/) and [`experiments/openhands/`](experiments/openhands/) give the counts.

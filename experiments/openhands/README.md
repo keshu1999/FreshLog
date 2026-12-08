@@ -17,16 +17,20 @@ No dataset rows are copied here. SWE-Gym states no license, so this repository h
 
 SWE-Gym's recordings reuse tool-call ids, and pairing replies by id gave some calls another step's reply. The adapter gives each call its own reply, in order, before the detector runs. The results here were produced with the detector at version 8bd65c1, whose OpenHands parser paired replies by id. A later fix makes the parser pair each call with the reply that follows it, the same rule as the adapter's. These runs were not re-run with the fixed parser.
 
-The runs were done as CPU jobs on an HTCondor cluster. The same steps on one computer, for SWE-rebench (for SWE-Gym, use `--dataset swegym_oh` and leave out `--stratified 5000 --seed 0`):
+The runs were done as CPU jobs on an HTCondor cluster. The same steps on one computer, for SWE-rebench. For SWE-Gym, use `o=R1/out/swegym_oh_all` and `--dataset swegym_oh`, and leave out `--stratified 5000 --seed 0`. The folder names are the ones the report script, the audit's sample and the replay's build read:
 
 ```bash
 pip install pyarrow tiktoken             # tiktoken makes the detector count tokens, not characters / 4
-python3 code/oh_adapter.py select  --dataset swe_rebench_oh --parquet <parquet folder> --out sel/swe_rebench_oh --stratified 5000 --seed 0
-python3 code/oh_adapter.py convert --dataset swe_rebench_oh --parquet <parquet folder> --selection sel/swe_rebench_oh/selection.txt --raw raw/swe_rebench_oh
-python3 code/oh_adapter.py run     --dataset swe_rebench_oh --raw raw/swe_rebench_oh --out out/swe_rebench_oh
-python3 code/oh_adapter.py check   --raw raw/swe_rebench_oh --out out/swe_rebench_oh/check.json
+o=R1/out/swe_rebench_oh_strat5000
+python3 code/oh_adapter.py select  --dataset swe_rebench_oh --parquet <parquet folder> --out $o --stratified 5000 --seed 0
+python3 code/oh_adapter.py convert --dataset swe_rebench_oh --parquet <parquet folder> --selection $o/selection.txt --raw $o/raw/swe_rebench_oh
+python3 code/oh_adapter.py run     --dataset swe_rebench_oh --raw $o/raw/swe_rebench_oh --out $o/det
+python3 code/oh_adapter.py check   --raw $o/raw/swe_rebench_oh --out $o/check.json
+python3 code/flag_report.py --r1 R1     # once both datasets are done: R1/<dataset>/ and R1/FLAG_REPORT.md
 python3 code/tests/test_oh_adapter.py    # the adapter's tests, on small synthetic files (needs pyarrow)
 ```
+
+`code/flag_report.py` writes each dataset's flags with their position among a file's failed stale edits, the runs' inclusion probabilities, and the report that `results/R1_SUMMARY.md` summarises. On the measurement's own detector output it gives the same files, byte for byte, and the same tables.
 
 The manifests record the adapter's checksum at the time of the runs. This copy differs from that file only in its docstrings, comments and the path to the detector.
 
@@ -57,6 +61,16 @@ One of us labelled 152 cases (67 from SWE-rebench, 85 from SWE-Gym) without seei
 - For SWE-rebench, the planned interval method could not be used, because most strata of the sample hold a single run. The interval shown was chosen after the audit.
 - The duplicate flags were not stale: in every case the agent had seen the text it repeated. So duplicates are reported apart from stale edits.
 - The case pages are not published.
+
+The protocol, written before the measurement and the draw, is `plans/AUDIT_PROTOCOL.md`. The audit's code:
+
+| File | What it does |
+|---|---|
+| `code/audit_sample.py` | draws the cases per stratum (seed 0, `--scale 0.5` for this audit) and writes the blind sheets, the key and the evidence pages |
+| `code/case_pages.py` | builds the evidence pages. Its own command made the sheet of the development audit before the measurement |
+| `code/audit_score.py` | merges the auditor's labels into the audit file and scores each stratum. On the audit's files it gives every number of the table above |
+| `../decision-points/analysis/analysis_v2/audit_estimates.py` | the estimators and the Wilson interval |
+| `../decision-points/analysis/analysis_v2/coverage_sim.py` | the simulation that checked the interval methods before the audit. Rerun for this repository, it gives `validation/coverage_sim.txt` there exactly |
 
 ## Replay test
 
@@ -98,6 +112,9 @@ The plan judges each contrast on its 95% task-level interval. A contrast helps i
 | `code/oh_conditions.py` | the eight conditions, phrased for OpenHands' editor. V2 loads `../../freshlog/poc/freshlog/v2_as_run.py` and checks that its code is the code the replay ran |
 | `code/score_openhands.py` | the scorer: the six classes of the SWE-agent decision points, mapped to OpenHands' tools |
 | `code/extra_secondary.py` | the secondary metrics that `decision_points` does not print |
+| `code/parse_counts.py` | counts the answers with no usable tool call per condition (plan section 5, command 8) |
+| `code/v2_build_checks.py` | checks 1 to 5 of the second build against the first (Amendments 2 and 3), and draws the 10 replies of check 6 |
+| `code/v2_hand_check.py` | lays out check 6's sheets and counts the checkers' marks |
 
 The build ran as an HTCondor CPU job and needs network access (Hugging Face for task metadata, GitHub for the repositories). Sampling ran as 8 GPU jobs with the decision-points sampler (`../decision-points/pipeline/06_poc_sample/`), 30 answers per moment and condition. Scoring and analysis use `../decision-points/analysis/score_samples.py` and `analysis_v2`, with the commands in section 8 of the plan. On the scored answers these commands give the tables in `results/replay/`, which was checked again for this repository on `DP_all.md`, `DP_v2_by_verdict.md` and `DP_extra_secondary.md`. The copies here differ from the ones that ran only in docstrings, comments, messages and paths, and in how V2 finds and checks `v2_as_run.py`.
 

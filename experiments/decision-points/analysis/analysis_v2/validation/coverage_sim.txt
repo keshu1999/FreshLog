@@ -1,0 +1,14 @@
+scenario unequal: 200 simulations (population 2,000 trajectories, R1 probabilities {'short': 0.05, 'medium': 0.1, 'long': 0.3}, audit n = 60, bootstrap reps = 300)
+  A_wilson_fpc      : coverage 93.5% (+/- 3.4 Monte Carlo)   mean width 23.8 pp
+  B_bootstrap       : coverage 91.5% (+/- 3.9 Monte Carlo)   mean width 41.4 pp
+  B_boot_2stage_old : coverage 97.5% (+/- 2.2 Monte Carlo)   mean width 58.8 pp
+  B_naive_wilson    : coverage 81.0% (+/- 5.4 Monte Carlo)   mean width 24.3 pp
+  Case B point estimate: mean bias -0.04 pp
+A method is usable for reported intervals only if its coverage is close to 95% (AUDIT_PROTOCOL).
+scenario equal: 200 simulations (population 2,000 trajectories, R1 probabilities {'short': 0.1, 'medium': 0.1, 'long': 0.1}, audit n = 60, bootstrap reps = 300)
+  A_wilson_fpc      : coverage 96.0% (+/- 2.7 Monte Carlo)   mean width 23.7 pp
+  B_bootstrap       : coverage 96.0% (+/- 2.7 Monte Carlo)   mean width 25.3 pp
+  B_boot_2stage_old : coverage 100.0% (+/- 0.0 Monte Carlo)   mean width 34.9 pp
+  B_naive_wilson    : coverage 96.0% (+/- 2.7 Monte Carlo)   mean width 23.8 pp
+  Case B point estimate: mean bias +0.74 pp
+A method is usable for reported intervals only if its coverage is close to 95% (AUDIT_PROTOCOL).
