@@ -199,6 +199,28 @@ def _visibility_checks():
     return errs
 
 
+def _checksum_check():
+    """checksums.check on a made-up data/raw: two listed files match, then one is changed, and a third is missing."""
+    import tempfile
+    from .checksums import check, sha256
+    with tempfile.TemporaryDirectory() as d:
+        raw = os.path.join(d, "raw")
+        os.makedirs(os.path.join(raw, "ds"))
+        for name, text in (("a.json", "{}"), ("b.json", "[]")):
+            with open(os.path.join(raw, "ds", name), "w") as fh:
+                fh.write(text)
+        sums = os.path.join(d, "sums.txt")
+        with open(sums, "w") as fh:
+            for name in ("a.json", "b.json"):
+                fh.write(f"{sha256(os.path.join(raw, 'ds', name))}  ds/{name}\n")
+            fh.write(f"{'0' * 64}  ds/c.json\n")
+        first = check(["ds"], raw, sums)["ds"]
+        with open(os.path.join(raw, "ds", "b.json"), "w") as fh:
+            fh.write("[1]")
+        second = check(["ds"], raw, sums)["ds"]
+    return first == (2, ["ds/c.json"], []) and second == (1, ["ds/c.json"], ["ds/b.json"])
+
+
 def main():
     os.makedirs(FIX, exist_ok=True)
     failed = 0
@@ -239,5 +261,8 @@ def main():
         print(f"  FAIL  {e}")
     if not _visibility_checks():
         print(f"  PASS  {'visibility_rules':36s} masking/summary visibility match the SWE-agent source")
-    print(f"\n{'ALL PASSED' if not failed else f'{failed} FAILED'} ({len(CASES) + 3} checks)")
+    ok = _checksum_check()
+    failed += not ok
+    print(f"  {'PASS' if ok else 'FAIL'}  {'download_checksums':36s} the download check flags a changed and a missing file")
+    print(f"\n{'ALL PASSED' if not failed else f'{failed} FAILED'} ({len(CASES) + 4} checks)")
     return failed

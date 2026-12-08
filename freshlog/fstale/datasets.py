@@ -49,6 +49,7 @@ DATASETS = {
     # SWE-bench leaderboard submissions with a frontier model (no masking).
     "sa_claude4": {
         "desc": "SWE-agent + Claude 4 Sonnet (str_replace_editor), leaderboard run",
+        "limit": 100,   # the subset the published table used: every fifth of the 500 instances, sorted by id
         "format": "sweagent",
         "source": "s3",
         "prefix": "verified/20250522_sweagent_claude-4-sonnet-20250514/trajs/",

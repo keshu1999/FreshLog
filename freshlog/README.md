@@ -1,13 +1,14 @@
 # FreshLog measurement study: does stale state happen in real agent runs?
 
-> This folder is FreshLog's code. `fstale/` is the stale-edit detector behind the measurements below. `poc/freshlog/engine.py` is the FreshLog engine (v1), and `poc/freshlog/v2.py` is FreshLog v2, which checks every write against the versions the engine stored. The rest of `poc/` rebuilds recorded stale moments for the decision-point experiments in `../experiments/decision-points/`. `poc/README.md` lists what changed after commit 33dd8b3, the version the first decision-point run used. `poc/freshlog/v2_as_run.py` is v2 as the experiments ran it. `v2.py` has one fix since, in the conflict reply ([main README](../README.md#a-fix-to-v2-after-the-experiments)).
+> This folder is FreshLog's code. `fstale/` is the stale-edit detector behind the measurements below. `poc/freshlog/engine.py` is the FreshLog engine (v1), and `poc/freshlog/v2.py` is FreshLog v2, which checks every write against the versions the engine stored. The rest of `poc/` rebuilds recorded stale moments for the decision-point experiments in `../experiments/decision-points/`. `poc/README.md` lists what changed after commit 33dd8b3, the version the first decision-point run used. `poc/freshlog/v2_as_run.py` is v2 as the experiments ran it. `v2.py` has one fix since, in the conflict reply ([main README](../README.md#fixes-after-the-experiments)).
 
 This folder replays **existing public SWE-bench Verified trajectories** and finds the steps where an agent acts on a picture of a file that is no longer true. It needs no GPU, no Docker, and no accounts. A full run over 3,100 trajectories takes about 80 seconds on a laptop.
 
 ## Quick start
 
 ```bash
-./setup.sh                 # venv + self-test + download data (~3 GB download, ~20 GB extracted)
+./setup.sh                 # venv + self-test + download data (~3 GB download, ~20 GB extracted), checked against the published checksums
+./run.sh verify            # check the downloaded data again (fstale/sha256sums.txt)
 ./run.sh pilot             # Gate 2: out/pilot/report.html  (read it before trusting numbers)
 ./run.sh full --shard 1/3  # one shard per machine: run 2/3 and 3/3 elsewhere (or --shard 1/1 alone)
 ./run.sh merge             # out/merged/headline.md (put every out/shard_* folder in out/ first)
@@ -26,7 +27,7 @@ This folder replays **existing public SWE-bench Verified trajectories** and find
 | `ct_qwen_raw` | SWE-agent + Qwen3-32B | full history | 500 |
 | `ct_qwen_masking` | SWE-agent + Qwen3-32B | observation masking, last 10 | 500 |
 | `oh_claude4` | OpenHands + Claude 4 Sonnet | full history | 500 |
-| `sa_claude4` | SWE-agent + Claude 4 Sonnet | full history | 100 (subset) |
+| `sa_claude4` | SWE-agent + Claude 4 Sonnet | full history | 100 (subset: every fifth of 500, sorted by id) |
 
 The `ct_*` runs come from the Complexity Trap release (Lindenbauer et al. [5]: HF `JetBrains-Research/the-complexity-trap`, plus their eval results). Each model ran the same 500 tasks under each strategy, which gives a controlled comparison. `oh_/sa_claude4` are SWE-bench leaderboard submissions (public S3 bucket `swe-bench-submissions`).
 
@@ -60,7 +61,7 @@ The context each step could see is read from the prompt SWE-agent recorded with 
 
 ## Validation gates
 
-1. **`./run.sh selftest`**: 17 synthetic trajectories, one per behavior, including negative cases (a no-op edit, text never seen, text outside the window, a same-length change below the insert line) and an OpenHands run that uses one tool-call id for every call. All must pass.
+1. **`./run.sh selftest`**: 17 synthetic trajectories, one per behavior, including negative cases (a no-op edit, text never seen, text outside the window, a same-length change below the insert line) and an OpenHands run that uses one tool-call id for every call, plus a check that the download check flags a changed and a missing file. All must pass.
 2. **`./run.sh pilot`**: coverage per dataset (target ≥98% of tool steps classified; any tracked field stuck at 0 is highlighted) plus readable timelines. About half the sampled runs contain flagged events (to check precision) and half are random (to check misses).
 3. **`./run.sh labels`**: a blind sheet of 50 stratified flagged events plus 20 unflagged failed edits. The detector's verdict is in `label_key.csv`; don't open it until both annotators finish.
 

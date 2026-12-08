@@ -38,7 +38,7 @@ Each part has tests that run on a laptop, with no GPU, container or dataset. The
 
 | Part | From | Command | Tests |
 |---|---|---|---|
-| Stale-edit detector | `freshlog/` | `.venv/bin/python -m fstale selftest` | 18 |
+| Stale-edit detector | `freshlog/` | `.venv/bin/python -m fstale selftest` | 19 |
 | FreshLog engine | `freshlog/` | `.venv/bin/python -m poc.tests.<name>` for `test_v2`, `test_winsim`, `test_score` and `test_rollout`, and `test_engine` with pytest | 17, 21, 5, 8 and 2 |
 | Decision points | `experiments/decision-points/` | `bash tests/run_all.sh` (about 2 minutes, with one small download) | 103 |
 | Live runs | `experiments/live-runs/` | `python3 analysis/test_a7_analysis.py`, then the hook test in that folder's README | 5 and 9 |
@@ -53,7 +53,7 @@ The checks of the detector on SWE-agent runs re-run it on the downloaded recorde
 |---|---|---|
 | Every test | a laptop with Python 3.11 or newer and PyYAML, plus pyarrow for the OpenHands adapter's test | "Run the tests" above |
 | The tables and figures from the stored outputs | a laptop | each experiment's README. The OpenHands audit and replay are published as aggregates, so they cannot be recomputed from this repository |
-| The 3,100-run table | a laptop and about 3 GB of downloads (20 GB unpacked), checked against `experiments/recorded-runs/data/SHA256SUMS` | [`experiments/recorded-runs/`](experiments/recorded-runs/) |
+| The 3,100-run table | a laptop and about 3 GB of downloads (20 GB unpacked), which the download step checks against the published checksums | [`experiments/recorded-runs/`](experiments/recorded-runs/) |
 | The OpenHands flag counts | a laptop and the two datasets from Hugging Face | [`experiments/openhands/`](experiments/openhands/) |
 | The GPU runs again | a GPU machine or cluster, as below | each experiment's `pipeline/` or `htcondor/` folder |
 

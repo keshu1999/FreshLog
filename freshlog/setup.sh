@@ -38,7 +38,7 @@ if [ "$free_gb" -lt 25 ]; then
   exit 1
 fi
 
-say "4/4  Download public trajectories (no accounts or credentials needed)"
+say "4/4  Download public trajectories (no accounts or credentials needed) and check them against the published checksums"
 .venv/bin/python -m fstale fetch
 .venv/bin/python -m fstale list
 

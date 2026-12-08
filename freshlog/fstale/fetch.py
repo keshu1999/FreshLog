@@ -79,10 +79,14 @@ def fetch_s3(ds, cfg, limit=None):
             print(f"  (could not fetch results.json: {e})")
 
 
-def fetch(names, limit=None):
+def fetch(names, limit=None, verify=True):
     for ds in names:
         cfg = DATASETS[ds]
         if cfg["source"] == "hf":
             fetch_hf(ds, cfg)
         else:
-            fetch_s3(ds, cfg, limit)
+            fetch_s3(ds, cfg, limit or cfg.get("limit"))
+    if verify:   # against the files the published table was computed from (checksums.py)
+        from .checksums import report
+        if not report(names, allow_missing=bool(limit)):
+            raise SystemExit(1)

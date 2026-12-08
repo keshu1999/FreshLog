@@ -1,6 +1,7 @@
 """CLI.  ./run.sh <command> ...
 
-  fetch [DATASET ...] [--limit N]     download public trajectories (default: the core set)
+  fetch [DATASET ...] [--limit N]     download public trajectories and check them (default: all seven datasets)
+  verify [DATASET ...]                check downloaded data against the published table's checksums
   selftest                            Gate 1: synthetic trajectories with known answers
   pilot [--n 10] [--datasets a,b]     Gate 2: coverage + readable timelines -> out/pilot/report.html
   full --shard K/N [--datasets a,b]   analyze this laptop's shard -> out/shard_K_of_N/*.jsonl (resumable)
@@ -17,7 +18,7 @@ import sys
 from .datasets import DATASETS
 from .run import OUT, list_trajs, run
 
-CORE = ["ct_raw", "ct_masking", "ct_summary", "ct_qwen_raw", "ct_qwen_masking", "oh_claude4"]
+CORE = ["ct_raw", "ct_masking", "ct_summary", "ct_qwen_raw", "ct_qwen_masking", "oh_claude4", "sa_claude4"]
 
 
 def _concat_shards(dest):
@@ -34,7 +35,8 @@ def _concat_shards(dest):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="run.sh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["fetch", "selftest", "pilot", "full", "merge", "examples", "labels", "list"])
+    ap.add_argument("command", choices=["fetch", "verify", "selftest", "pilot", "full", "merge", "examples", "labels",
+                                        "list"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--datasets", default=None, help="comma-separated (default: everything downloaded)")
     ap.add_argument("--shard", default="1/1")
@@ -43,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--pick", nargs="*", default=None)
     ap.add_argument("--per-cat", type=int, default=1)
     ap.add_argument("--score", action="store_true")
+    ap.add_argument("--no-verify", action="store_true", help="fetch without the checksum check")
     a = ap.parse_args(argv)
     have = [d for d in DATASETS if list_trajs(d)]
     sel = a.datasets.split(",") if a.datasets else have
@@ -53,8 +56,15 @@ def main(argv=None):
         return 0
     if a.command == "fetch":
         from .fetch import fetch
-        fetch(a.names or CORE, a.limit)
+        fetch(a.names or CORE, a.limit, verify=not a.no_verify)
         return 0
+    if a.command == "verify":
+        from .checksums import report
+        names = a.names or have
+        if not names:
+            print("Nothing downloaded yet: ./run.sh fetch")
+            return 1
+        return 0 if report(names) else 1
     if a.command == "selftest":
         from .selftest import main as st
         return 1 if st() else 0

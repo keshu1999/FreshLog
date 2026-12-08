@@ -23,13 +23,12 @@ FreshLog's stale-edit detector (`../../freshlog/fstale/`, described in `../../fr
 From `../../freshlog/`:
 
 ```bash
-./setup.sh                  # a virtual environment, the self-test, and the seven datasets (about 3 GB to download, 20 GB unpacked)
-(cd data/raw && shasum -a 256 -c --quiet ../../../experiments/recorded-runs/data/SHA256SUMS)   # prints nothing if the downloads are the files used here
+./setup.sh                  # a virtual environment, the self-test, and the seven datasets, each checked (about 3 GB to download, 20 GB unpacked)
 ./run.sh full --shard 1/1   # all 3,100 runs -> out/shard_1_of_1/*.jsonl
 ./run.sh merge              # -> out/merged/headline.md and headline.csv
 ```
 
-The download takes the current files from Hugging Face, GitHub and the SWE-bench S3 bucket, with no pinned revision. `data/SHA256SUMS` lists the sha256 of the 5,729 files the table was computed from: every extracted run and results file of the seven datasets, and the evaluation archive. The check above (`sha256sum -c --quiet` on Linux) takes about a minute and passes on the copy the table was made from. If it reports a file, that source has changed since.
+The download takes the current files from Hugging Face, GitHub and the SWE-bench S3 bucket, with no pinned revision. `../../freshlog/fstale/sha256sums.txt` lists the sha256 of the 5,729 files the table was computed from: every extracted run and results file of the seven datasets, and the evaluation archive. The download step checks every file against it and stops if one differs, which would mean its source has changed since. `./run.sh verify` checks again at any time, in a few seconds. On the copy the table was made from, every file matches. For `sa_claude4` the download takes the subset the table used, 100 of its 500 runs (every fifth, sorted by id).
 
 A full re-run at version 8bd65c1 gave the same per-run outputs as the original run, line for line, and `headline.md` and `headline.csv` identical to the files here, byte for byte. It takes about 90 seconds on a laptop once the data is downloaded.
 
